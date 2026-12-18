@@ -3,15 +3,15 @@
 Buildless HTML/ES modules, hosted by the existing GitHub Pages site.
 Entry: `/fps-shooter/`; editor: `/fps-shooter/klassen-editor/`.
 
-Visual revision 6 uses an original dark/orange tactical HUD inspired by the
-Black Ops 3 Gunsmith/Create-a-Class menus: condensed uppercase headings,
-steel-blue translucent panels, square equipment tiles and orange selection
-states. No Call of Duty logos, game screenshots, interface art or fonts are
-bundled. Existing SVG category icons and weapon game-art assets are reused;
-neutral preview illumination changes no model material or geometry.
-`tactical.css` is scoped to the editor. The site landing pages are unchanged.
+Revision 7 restores the revision-5 colors, typography, rounded panels and
+preview illumination. Only the overview arrangement changes: primary above
+secondary at every viewport size; future equipment is placed beneath them.
+Weapon menus, separate saved selections and the explicit inspection mode stay.
+The category formerly shown as Munition is now Magazin, with a matching icon
+and Standardmagazin label. The internal ammo key is retained for existing
+saved classes; no ammunition stats or new magazine asset are invented.
 
-Workbench revision 6 starts with a two-slot loadout overview: Hauptwaffe and
+Workbench revision 7 starts with a two-slot loadout overview: Hauptwaffe and
 Sekundärwaffe. Each whole card opens the existing class/weapon/attachment menu
 for that slot; Zur Ausrüstung returns to the overview. No weapon-class
 restrictions were requested, so both slots may use any of the existing models.
@@ -19,7 +19,7 @@ Defaults are M4 / P17. Each slot stores its own attachments independently.
 The overview uses existing weapon thumbnails and defers the 3D model load until
 a slot is opened. New/reloaded/saved-class selections start at the overview.
 
-Workbench revision 6: weapon classes are selected across the top. The left
+Workbench revision 7: weapon classes are selected across the top. The left
 sidebar only lists members of the selected class (currently one existing model
 per class). Editing uses a fixed camera: mouse orbit, pan, wheel zoom, keyboard
 camera controls and side switching are locked. The explicit `3D ansehen` button
@@ -41,7 +41,7 @@ no permanent animation loop. `workbench.css` is scoped to the editor so the
 FPS Shooter landing page keeps its existing appearance.
 
 Five existing game-art weapons: M4, MP5, P17, Kar and DoubleField. Equipment
-categories: optic, grip/frame, ammunition and barrel; plus foregrip/stock for
+categories: optic, grip/frame, magazine and barrel; plus foregrip/stock for
 non-pistols, or the exclusive Trigger category for pistols.
 Only M4/RDO-01 is currently an additional selectable attachment. Other variants
 are explicitly planned and cannot be equipped. No fabricated gameplay stats.

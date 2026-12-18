@@ -1,6 +1,6 @@
-import {weapons,weaponClasses,classForWeapon,slots,slotsForWeapon,defaults,slotIcon} from './data.js?v=6';
-import {weaponSlots,CLASS_STORE as STORE,CLASS_DRAFT as DRAFT,LEGACY_STORE,LEGACY_DRAFT,newClass,validClass} from './loadout.js?v=6';
-import {WeaponPreview} from './preview.js?v=6';
+import {weapons,weaponClasses,classForWeapon,slots,slotsForWeapon,defaults,slotIcon} from './data.js?v=7';
+import {weaponSlots,CLASS_STORE as STORE,CLASS_DRAFT as DRAFT,LEGACY_STORE,LEGACY_DRAFT,newClass,validClass} from './loadout.js?v=7';
+import {WeaponPreview} from './preview.js?v=7';
 
 const $=id=>document.getElementById(id);
 let classLoadout=newClass(),activeWeaponSlot='primary',pageView='overview';
@@ -28,8 +28,6 @@ function renderOverview(){
   const top=document.createElement('span');top.className='weapon-slot-heading';const title=document.createElement('span');title.textContent=slot.name;const action=document.createElement('span');action.className='weapon-slot-action';action.textContent='Waffe bearbeiten';top.append(title,action);
   const image=document.createElement('img');image.src=w.image;image.width=960;image.height=540;image.alt=w.name+' – '+slot.name;
   const details=document.createElement('span');details.className='weapon-slot-details';const category=document.createElement('span');category.className='eyebrow';category.textContent=w.category;const name=document.createElement('strong');name.textContent=w.name;const equipment=document.createElement('span');equipment.className='weapon-slot-equipment';equipment.textContent=selected.attachments.optic==='rdo01'?'RDO-01 Rotpunkt':'Standardausstattung';details.append(category,name,equipment);
-  const mounts=document.createElement('span');mounts.className='weapon-slot-mounts';mounts.setAttribute('aria-hidden','true');
-  for(const field of slotsForWeapon(w.id)){const tile=document.createElement('span');tile.className='weapon-slot-mount'+(selected.attachments[field.id]!=='standard'?' equipped':'');tile.title=field.name;tile.innerHTML=slotIcon(field.id);mounts.append(tile);}details.append(mounts);
   button.append(top,image,details);button.addEventListener('click',()=>openWeaponSlot(slot.id));list.append(button);
  }
 }

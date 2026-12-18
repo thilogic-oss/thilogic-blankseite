@@ -1,9 +1,9 @@
 export const weapons = [
-  {id:'m4',name:'M4',category:'Sturmgewehr',short:'STG',role:'Vielseitiger Allrounder',model:'assets/m4.glb',image:'assets/m4.webp',standard:{optic:'Kimme und Korn',grip:'Standard-Griffstück',foregrip:'Standard-Handschutz',stock:'Standard-Schaft',ammo:'Standardmunition',barrel:'Standardlauf'}},
-  {id:'mp5',name:'MP5',category:'Maschinenpistole',short:'MP',role:'Kompakt und nah dran',model:'assets/mp5.glb',image:'assets/mp5.webp',standard:{optic:'Kimme und Korn',grip:'Standard-Griffstück',foregrip:'Standard-Handschutz',stock:'Standard-Schaft',ammo:'Standardmunition',barrel:'Standardlauf'}},
-  {id:'p17',name:'P17',category:'Pistole',short:'P',role:'Deine kompakte Zweitwaffe',model:'assets/p17.glb',image:'assets/p17.webp',rotationY:0,standard:{optic:'Kimme und Korn',grip:'Standard-Griffstück',trigger:'Standardabzug',ammo:'Standardmunition',barrel:'Standardlauf'}},
-  {id:'kar',name:'Kar',category:'Repetiergewehr',short:'REP',role:'Ruhig. Bewusst. Präzise.',model:'assets/kar.glb',image:'assets/kar.webp',standard:{optic:'Kimme und Korn',grip:'Integriertes Griffstück',foregrip:'Standard-Vorderschaft',stock:'Holzschaft',ammo:'Standardmunition',barrel:'Standardlauf'}},
-  {id:'double',name:'Doppelflinte',category:'Schrotflinte',short:'SG',role:'Zwei Läufe. Ein klarer Auftritt.',model:'assets/double.glb',image:'assets/double.webp',standard:{optic:'Kornschiene',grip:'Integriertes Griffstück',foregrip:'Standard-Vorderschaft',stock:'Holzschaft',ammo:'Standardmunition',barrel:'Standard-Laufpaar'}}
+  {id:'m4',name:'M4',category:'Sturmgewehr',short:'STG',role:'Vielseitiger Allrounder',model:'assets/m4.glb',image:'assets/m4.webp',standard:{optic:'Kimme und Korn',grip:'Standard-Griffstück',foregrip:'Standard-Handschutz',stock:'Standard-Schaft',ammo:'Standardmagazin',barrel:'Standardlauf'}},
+  {id:'mp5',name:'MP5',category:'Maschinenpistole',short:'MP',role:'Kompakt und nah dran',model:'assets/mp5.glb',image:'assets/mp5.webp',standard:{optic:'Kimme und Korn',grip:'Standard-Griffstück',foregrip:'Standard-Handschutz',stock:'Standard-Schaft',ammo:'Standardmagazin',barrel:'Standardlauf'}},
+  {id:'p17',name:'P17',category:'Pistole',short:'P',role:'Deine kompakte Zweitwaffe',model:'assets/p17.glb',image:'assets/p17.webp',rotationY:0,standard:{optic:'Kimme und Korn',grip:'Standard-Griffstück',trigger:'Standardabzug',ammo:'Standardmagazin',barrel:'Standardlauf'}},
+  {id:'kar',name:'Kar',category:'Repetiergewehr',short:'REP',role:'Ruhig. Bewusst. Präzise.',model:'assets/kar.glb',image:'assets/kar.webp',standard:{optic:'Kimme und Korn',grip:'Integriertes Griffstück',foregrip:'Standard-Vorderschaft',stock:'Holzschaft',ammo:'Standardmagazin',barrel:'Standardlauf'}},
+  {id:'double',name:'Doppelflinte',category:'Schrotflinte',short:'SG',role:'Zwei Läufe. Ein klarer Auftritt.',model:'assets/double.glb',image:'assets/double.webp',standard:{optic:'Kornschiene',grip:'Integriertes Griffstück',foregrip:'Standard-Vorderschaft',stock:'Holzschaft',ammo:'Standardmagazin',barrel:'Standard-Laufpaar'}}
 ];
 export const weaponClasses = [
   {id:'assault',name:'Sturmgewehre',weapons:['m4']},
@@ -19,7 +19,7 @@ export const slots = [
   {id:'foregrip',name:'Vordergriff',description:'Der vordere Griffbereich.',planned:'Zusätzliche Vordergriffe',note:'Die vorhandenen Handschützer und Vorderschäfte bleiben Teil der Grundwaffe.'},
   {id:'stock',name:'Schaft',description:'Die Schulterauflage deiner Waffe.',planned:'Alternative Schäfte',note:'Zunächst zeigen wir die vorhandenen Schäfte der Grundmodelle.'},
   {id:'trigger',name:'Trigger',description:'Das exklusive Abzug-Upgrade für Pistolen.',planned:'Alternative Abzüge',note:'Nur Pistolen haben die Kategorie Trigger. Weitere Abzugvarianten sind noch in Vorbereitung.'},
-  {id:'ammo',name:'Munition',description:'Die Munitionsauswahl deiner Klasse.',planned:'Munitionsvarianten',note:'Spielwerte und konkrete Munitionsvarianten sind noch nicht festgelegt.'},
+  {id:'ammo',name:'Magazin',description:'Das austauschbare Magazin deiner Waffe.',planned:'Weitere Magazine',note:'Hier wählst du später Magazine, zum Beispiel mit anderer Kapazität. Derzeit ist das Standardmagazin vorhanden.'},
   {id:'barrel',name:'Lauf',description:'Der Lauf bzw. das Laufpaar.',planned:'Alternative Läufe',note:'Neue Läufe brauchen eigene Modelle und eine passende Aufnahme an der jeweiligen Waffe.'}
 ];
 export const slotsForWeapon = id => {
@@ -42,7 +42,7 @@ export function slotIcon(id) {
     foregrip:'<path d="M4 4h16v4H4zM8 8h8l-1 13H9zM10 12h4M10 16h4"/>',
     stock:'<path d="M3 9h11l5-4h2v15h-4l-3-7H3z"/>',
     trigger:'<path d="M5 4h14v5M5 4v7c0 6 3 9 8 9h6V9M13 5v5c0 3 1 4 3 5"/>',
-    ammo:'<path d="M8 19V8l4-6 4 6v11zM7 19h10v3H7zM8 9h8"/>',
+    ammo:'<path d="M7 3h10v7l3 9-7 3-4-10zM10 6h4M11 11l3 7"/>',
     barrel:'<path d="M3 9h15v6H3zM18 7h3v10h-3M5 9v6"/>'
   };
   return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${shapes[id]}</svg>`;

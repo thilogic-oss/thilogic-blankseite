@@ -87,3 +87,15 @@
 @media(min-width:761px) and (max-width:1250px){.preview-panel.pistol-class .mount-label[data-mount=ammo]{left:calc(50% - 87px)}}
 @media(min-width:761px) and (max-width:980px){.preview-panel.pistol-class .mount-label[data-mount=ammo]{left:calc(50% - 77.5px)}}
 @media(max-width:760px){.preview-panel.pistol-class .mount-label[data-mount=optic]{left:3%;right:auto;top:4%;bottom:auto}.preview-panel.pistol-class .mount-label[data-mount=barrel]{right:3%;left:auto;top:4%;bottom:auto}.preview-panel.pistol-class .mount-label[data-mount=grip]{left:3%;right:auto;top:auto;bottom:24%}.preview-panel.pistol-class .mount-label[data-mount=trigger]{right:3%;left:auto;top:auto;bottom:24%}.preview-panel.pistol-class .mount-label[data-mount=ammo]{left:25%;right:auto;width:50%;top:auto;bottom:5%}}
+
+/* Original visual design, with equipment ordered vertically. */
+.weapon-slots{grid-template-columns:minmax(0,1fr);gap:18px}
+.weapon-slot-card{display:grid;grid-template-columns:minmax(235px,.8fr) minmax(0,1.2fr);grid-template-areas:"heading image" "details image";min-height:220px}
+.weapon-slot-heading{grid-area:heading;border-bottom:0;padding:24px 24px 12px;align-self:start;flex-wrap:wrap}
+.weapon-slot-details{grid-area:details;align-self:start;border-top:0;background:transparent;padding:0 24px 24px}
+.weapon-slot-card img{grid-area:image;height:230px;align-self:center;padding:12px 30px}
+.future-equipment{border-top:1px solid var(--line);margin-top:24px;padding-top:20px}
+.future-equipment h3{font-size:18px;font-weight:600;letter-spacing:-.3px;margin:0 0 8px}
+.future-equipment p{font-size:14px;color:var(--muted);line-height:1.7;margin:0}
+@media(max-width:980px){.weapon-slot-card{grid-template-columns:minmax(215px,.8fr) minmax(0,1.2fr);min-height:205px}.weapon-slot-heading{padding:20px 20px 10px}.weapon-slot-details{padding:0 20px 20px}.weapon-slot-card img{height:210px;padding:12px 18px}}
+@media(max-width:600px){.weapon-slot-card{display:flex;min-height:0}.weapon-slot-heading{padding:18px;border-bottom:1px solid #67725b44;flex-wrap:nowrap}.weapon-slot-details{padding:14px 18px 20px;background:#17201744;border-top:1px solid #67725b22}.weapon-slot-card img{height:185px;width:100%;padding:12px 18px}.future-equipment{margin-top:20px;padding-top:18px}}
