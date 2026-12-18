@@ -99,3 +99,43 @@
 .future-equipment p{font-size:14px;color:var(--muted);line-height:1.7;margin:0}
 @media(max-width:980px){.weapon-slot-card{grid-template-columns:minmax(215px,.8fr) minmax(0,1.2fr);min-height:205px}.weapon-slot-heading{padding:20px 20px 10px}.weapon-slot-details{padding:0 20px 20px}.weapon-slot-card img{height:210px;padding:12px 18px}}
 @media(max-width:600px){.weapon-slot-card{display:flex;min-height:0}.weapon-slot-heading{padding:18px;border-bottom:1px solid #67725b44;flex-wrap:nowrap}.weapon-slot-details{padding:14px 18px 20px;background:#17201744;border-top:1px solid #67725b22}.weapon-slot-card img{height:185px;width:100%;padding:12px 18px}.future-equipment{margin-top:20px;padding-top:18px}}
+
+/* Compact equipment column + large selected-weapon view, original palette. */
+.loadout-overview{max-width:none;padding-top:23px}
+.loadout-intro{margin-bottom:20px}.loadout-intro h2{font-size:28px;letter-spacing:-.7px;margin-bottom:8px}.loadout-intro p:last-child{font-size:14px}
+.loadout-layout{display:grid;grid-template-columns:minmax(350px,400px) minmax(0,1fr);gap:20px;align-items:start}
+.loadout-equipment-column{min-width:0}.loadout-equipment-column .weapon-slots{gap:18px}
+.loadout-weapon-row{min-width:0;padding:14px;border:1px solid var(--line);border-radius:8px;background:#1b201bea}
+.loadout-row-selected{border-color:#9c8b63;background:#252d21}
+.loadout-row-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.loadout-row-heading h3{font-size:17px;font-weight:600;letter-spacing:-.2px;margin:0}
+.loadout-preview-button{border:1px solid #4d5946;border-radius:4px;padding:5px 9px;min-height:32px;background:#20291f;color:var(--muted);font-size:13px}
+.loadout-preview-button[aria-pressed=true]{border-color:#9b895d;color:var(--gold);background:#333926}
+.loadout-row-body{display:grid;grid-template-columns:135px minmax(0,1fr);gap:10px;align-items:stretch}
+.loadout-equipment-column .weapon-slot-card{display:flex;min-height:0;border-radius:5px;border-color:#53614c;background:radial-gradient(ellipse at 50% 35%,#3b4637,#252e24 75%);justify-content:flex-start}
+.loadout-equipment-column .weapon-slot-card:hover,.loadout-equipment-column .weapon-slot-card:focus-visible{border-color:var(--gold);background:#34402d}
+.loadout-equipment-column .weapon-slot-card img{height:87px;width:100%;padding:10px 6px;grid-area:auto;flex-shrink:0}
+.loadout-equipment-column .weapon-slot-details{grid-area:auto;padding:10px;align-self:stretch;border:0;border-top:1px solid #67725b33;background:#17201744;flex:1}
+.loadout-equipment-column .weapon-slot-details .eyebrow{font-size:10px;letter-spacing:.8px;margin-bottom:5px;line-height:1.6}
+.loadout-equipment-column .weapon-slot-details strong{font-size:22px;letter-spacing:-.5px;overflow-wrap:anywhere}
+.loadout-equipment-column .weapon-slot-equipment{font-size:12px;line-height:1.5;margin-top:5px;max-width:100%;overflow-wrap:anywhere}
+.loadout-choose-weapon{font-size:13px;color:var(--gold);margin-top:auto;padding-top:13px}
+.loadout-attachments{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;align-content:start}
+.loadout-attachment{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;min-width:0;min-height:64px;background:#232c22;border:1px solid #4c5a43;border-radius:4px;color:#d0d8c8;padding:8px 4px;font-size:14px;line-height:1.25}
+.loadout-attachment svg{width:23px;height:23px;flex-shrink:0;color:#a6b69b}.loadout-attachment span{max-width:100%;overflow-wrap:anywhere}
+.loadout-attachment:hover,.loadout-attachment:focus-visible{background:#37412d;border-color:var(--gold);color:var(--text)}
+.loadout-attachment.attachment-equipped{border-color:#b39d6c;background:#363d28}.loadout-attachment.attachment-equipped svg{color:var(--gold)}
+.loadout-equipment-column .future-equipment{margin-top:18px;padding:16px 0 0}.loadout-equipment-column .future-equipment h3{font-size:16px;margin-bottom:12px}
+.future-equipment-slots{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.future-equipment-slots button{display:flex;flex-direction:column;align-items:start;gap:5px;min-height:64px;padding:10px;border:1px dashed #49513e;border-radius:5px;background:#1b201b;color:var(--muted);font-size:14px;opacity:.7;text-align:left;line-height:1.5}
+.future-equipment-slots small{font-size:12px;color:#909b86}
+.loadout-preview-host{min-width:0;position:sticky;top:15px}
+.loadout-preview-host .preview-panel{width:100%;min-width:0}
+.loadout-preview-host .model-stage{height:clamp(420px,calc(100dvh - 350px),780px)}
+.loadout-preview-host .preview-heading{min-height:75px}
+.loadout-display .mount-labels,.loadout-display .mount-connectors{display:none}
+.loadout-display #model-poster{padding:30px 6%;opacity:.8}
+@media(max-width:1200px) and (min-width:981px){.loadout-layout{grid-template-columns:350px minmax(0,1fr);gap:16px}.loadout-weapon-row{padding:12px}.loadout-row-body{grid-template-columns:115px minmax(0,1fr);gap:8px}.loadout-attachment{font-size:13px;padding:8px 3px}.loadout-preview-host .preview-heading{padding-right:16px;padding-left:16px;flex-wrap:wrap}.loadout-preview-host .workbench-view-actions{max-width:none}}
+@media(max-width:980px){.loadout-layout{grid-template-columns:minmax(0,1fr)}.loadout-preview-host{position:static}.loadout-row-body{grid-template-columns:160px minmax(0,1fr)}.loadout-attachments{grid-template-columns:repeat(3,minmax(0,1fr))}.loadout-equipment-column .weapon-slot-card img{height:90px}.loadout-preview-host .model-stage{height:440px}.loadout-preview-host .preview-heading{min-height:70px}}
+@media(max-width:600px){.loadout-layout{gap:16px}.loadout-intro h2{font-size:27px}.loadout-intro p:last-child{font-size:14px}.loadout-weapon-row{padding:12px}.loadout-row-body{grid-template-columns:120px minmax(0,1fr);gap:8px}.loadout-attachments{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.loadout-attachment{font-size:14px;min-height:63px}.loadout-equipment-column .weapon-slot-card img{height:90px}.loadout-preview-host .model-stage{height:380px}.loadout-preview-host .workbench-status{font-size:11px}}
+@media(max-width:400px){.loadout-weapon-row{padding:10px}.loadout-row-body{grid-template-columns:105px minmax(0,1fr)}.loadout-equipment-column .weapon-slot-details{padding:9px}.loadout-equipment-column .weapon-slot-details strong{font-size:20px}.loadout-equipment-column .weapon-slot-details .eyebrow{font-size:10px}.loadout-attachment{font-size:13px;padding:7px 3px}.loadout-row-heading h3{font-size:16px}.loadout-preview-host .model-stage{height:330px}}

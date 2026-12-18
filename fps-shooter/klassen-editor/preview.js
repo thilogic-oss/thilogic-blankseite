@@ -16,7 +16,7 @@ const mountRules={
 export class WeaponPreview {
   constructor(host,{onLoading,onReady,onError,onAimChange,onInspectChange,onFrame}) {
     this.host=host;this.events={onLoading,onReady,onError,onAimChange,onInspectChange,onFrame};this.mountPoints={};
-    this.request=0;this.model=null;this.weapon=null;this.equipment=null;this.aiming=false;this.inspecting=false;this.editPose=null;this.side=1;
+    this.request=0;this.model=null;this.weapon=null;this.equipment=null;this.aiming=false;this.inspecting=false;this.overviewMode=false;this.editPose=null;this.side=1;
     this.scene=new THREE.Scene();this.camera=new THREE.PerspectiveCamera(33,1,.001,100);
     this.renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
@@ -52,6 +52,10 @@ export class WeaponPreview {
   }
   draw(){if(this.pending)return;this.pending=true;requestAnimationFrame(()=>{this.pending=false;this.renderer.render(this.scene,this.camera);this.events.onFrame?.();});}
   applyInteractionLock(){this.controls.enabled=this.inspecting&&!this.aiming;this.renderer.domElement.style.touchAction=this.inspecting?'none':'pan-y';}
+  setOverviewMode(enabled){
+    if(this.overviewMode===enabled)return;
+    this.setInspecting(false);this.exitAim();this.overviewMode=enabled;if(this.model)this.fit();
+  }
   setInspecting(enabled){
     if(!this.model||enabled===this.inspecting)return;
     this.exitAim();
@@ -114,7 +118,7 @@ export class WeaponPreview {
     }
   }
   projectMounts(){
-    if(!this.model||this.aiming||this.inspecting)return {};this.camera.updateMatrixWorld(true);
+    if(!this.model||this.aiming||this.inspecting||this.overviewMode)return {};this.camera.updateMatrixWorld(true);
     const w=this.host.clientWidth,h=this.host.clientHeight,result={};
     for(const [id,anchor] of Object.entries(this.mountPoints)){
       const ndc=anchor.world.clone().project(this.camera);
@@ -128,7 +132,7 @@ export class WeaponPreview {
     const center=box.getCenter(new THREE.Vector3());const radius=Math.max(box.getSize(new THREE.Vector3()).length()/2,.01);
     this.camera.fov=33;const half=THREE.MathUtils.degToRad(this.camera.fov)/2;const horizontal=Math.atan(Math.tan(half)*this.camera.aspect);
     const direction=new THREE.Vector3(.13,.10,this.side).normalize();const right=new THREE.Vector3().crossVectors(this.camera.up,direction).normalize();const up=new THREE.Vector3().crossVectors(direction,right).normalize();let distance=0;
-    const verticalSpace=this.inspecting?.82:this.host.clientWidth<600?.44:.56;
+    const verticalSpace=(this.inspecting||this.overviewMode) ? .82 : this.host.clientWidth<600 ? .44 : .56;
     for(const x of [box.min.x,box.max.x])for(const y of [box.min.y,box.max.y])for(const z of [box.min.z,box.max.z]){const p=new THREE.Vector3(x,y,z).sub(center);distance=Math.max(distance,Math.abs(p.dot(right))/(Math.tan(horizontal)*.88)+p.dot(direction),Math.abs(p.dot(up))/(Math.tan(half)*verticalSpace)+p.dot(direction));}
     distance=Math.max(radius*.3,distance*1.14);this.controls.target.copy(center);this.camera.position.copy(center).addScaledVector(direction,distance);
     this.camera.near=Math.max(.0005,radius/300);this.camera.far=Math.max(20,distance*100);this.camera.updateProjectionMatrix();
@@ -158,7 +162,7 @@ export class WeaponPreview {
   disposeModel(root){const gs=new Set(),ms=new Set(),ts=new Set();root.traverse(n=>{if(!n.isMesh)return;gs.add(n.geometry);for(const m of Array.isArray(n.material)?n.material:[n.material]){ms.add(m);for(const v of Object.values(m))if(v?.isTexture)ts.add(v);}});for(const g of gs)g.dispose();for(const m of ms)m.dispose();for(const t of ts)t.dispose();}
   snapshot(){
     this.camera.updateMatrixWorld(true);const visible=[];this.model?.traverseVisible(n=>{if(n.isMesh)visible.push(n.name);});
-    return {weapon:this.weapon?.id,modelLoaded:!!this.model,request:this.request,visibleMeshNames:visible,opticVisible:!!this.optic?.visible,reticleVisible:!!this.reticle?.visible,aiming:this.aiming,inspect:this.inspecting,viewMode:this.aiming?'aim':this.inspecting?'inspect':'edit',orbitEnabled:this.controls.enabled,fov:this.camera.fov,
+    return {weapon:this.weapon?.id,modelLoaded:!!this.model,request:this.request,visibleMeshNames:visible,opticVisible:!!this.optic?.visible,reticleVisible:!!this.reticle?.visible,aiming:this.aiming,overview:this.overviewMode,inspect:this.inspecting,viewMode:this.aiming?'aim':this.inspecting?'inspect':'edit',orbitEnabled:this.controls.enabled,fov:this.camera.fov,
       ironVisible:this.weapon?.id==='m4'?['PART_FrontSight','PART_RearSight'].some(n=>this.model?.getObjectByName(n)?.visible):null,
       camera:this.camera.position.toArray(),target:this.controls.target.toArray(),attachmentTargets:this.projectMounts(),
       reticleNdc:this.reticle&&this.aiming?new THREE.Box3().setFromObject(this.reticle,true).getCenter(new THREE.Vector3()).project(this.camera).toArray():null};

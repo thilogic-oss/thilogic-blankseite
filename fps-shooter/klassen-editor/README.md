@@ -3,23 +3,26 @@
 Buildless HTML/ES modules, hosted by the existing GitHub Pages site.
 Entry: `/fps-shooter/`; editor: `/fps-shooter/klassen-editor/`.
 
-Revision 7 restores the revision-5 colors, typography, rounded panels and
-preview illumination. Only the overview arrangement changes: primary above
-secondary at every viewport size; future equipment is placed beneath them.
-Weapon menus, separate saved selections and the explicit inspection mode stay.
-The category formerly shown as Munition is now Magazin, with a matching icon
-and Standardmagazin label. The internal ammo key is retained for existing
-saved classes; no ammunition stats or new magazine asset are invented.
+Revision 8 follows the user's supplied BO3 layout reference while retaining
+the original green/gold palette, fonts and rounded panels. A compact left
+column stacks primary and secondary weapon cards with class-aware attachment
+buttons beside each. Reserved equipment fields follow below. One shared 3D
+renderer occupies the large right panel and moves into the existing weapon
+editor when a card/tile is opened. Preview/focus switches do not alter either
+saved weapon. The explicit preview button also works on touch devices.
+Overview framing is larger and has no callout arrows; editing still keeps
+its fixed camera and arrows, with explicit free inspection only.
+Magazin retains its existing ammo storage key; persistent class schema stays 2.
 
-Workbench revision 7 starts with a two-slot loadout overview: Hauptwaffe and
+Workbench revision 8 starts with a two-slot loadout overview: Hauptwaffe and
 Sekundärwaffe. Each whole card opens the existing class/weapon/attachment menu
 for that slot; Zur Ausrüstung returns to the overview. No weapon-class
 restrictions were requested, so both slots may use any of the existing models.
 Defaults are M4 / P17. Each slot stores its own attachments independently.
-The overview uses existing weapon thumbnails and defers the 3D model load until
-a slot is opened. New/reloaded/saved-class selections start at the overview.
+The overview uses existing weapon thumbnails and shows the selected weapon in
+one shared 3D preview. New/reloaded/saved-class selections start at the overview.
 
-Workbench revision 7: weapon classes are selected across the top. The left
+Workbench revision 8: weapon classes are selected across the top. The left
 sidebar only lists members of the selected class (currently one existing model
 per class). Editing uses a fixed camera: mouse orbit, pan, wheel zoom, keyboard
 camera controls and side switching are locked. The explicit `3D ansehen` button

@@ -1,4 +1,4 @@
-import {validLoadout,defaults} from './data.js?v=7';
+import {validLoadout,defaults} from './data.js?v=8';
 
 export const weaponSlots=[
   {id:'primary',name:'Hauptwaffe',defaultWeapon:'m4'},
