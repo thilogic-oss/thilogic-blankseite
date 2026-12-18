@@ -1,0 +1,115 @@
+import * as THREE from 'three';
+import {OrbitControls} from './assets/vendor/OrbitControls.js';
+import {GLTFLoader} from './assets/vendor/GLTFLoader.js';
+import {RoomEnvironment} from './assets/vendor/RoomEnvironment.js';
+
+export class WeaponPreview {
+  constructor(host,{onLoading,onReady,onError,onAimChange}) {
+    this.host=host;this.events={onLoading,onReady,onError,onAimChange};
+    this.request=0;this.model=null;this.weapon=null;this.equipment=null;this.aiming=false;this.side=1;
+    this.scene=new THREE.Scene();this.camera=new THREE.PerspectiveCamera(33,1,.001,100);
+    this.renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+    this.renderer.outputColorSpace=THREE.SRGBColorSpace;
+    this.renderer.toneMapping=THREE.ACESFilmicToneMapping;this.renderer.toneMappingExposure=1.35;
+    this.renderer.setClearColor(0,0);host.append(this.renderer.domElement);
+    const environment=new RoomEnvironment();const pmrem=new THREE.PMREMGenerator(this.renderer);
+    this.environment=pmrem.fromScene(environment,.04);this.scene.environment=this.environment.texture;
+    environment.dispose();pmrem.dispose();
+    this.scene.add(new THREE.HemisphereLight(0xe4e9e0,0x354230,1.8));
+    const key=new THREE.DirectionalLight(0xfff0d7,3);key.position.set(1,2,2);this.scene.add(key);
+    const fill=new THREE.DirectionalLight(0xd0dfef,2);fill.position.set(-1,1,-1.5);this.scene.add(fill);
+    this.controls=new OrbitControls(this.camera,this.renderer.domElement);
+    this.controls.enableDamping=false;this.controls.addEventListener('change',()=>this.draw());
+    host.addEventListener('wheel',e=>{if(!this.aiming)return;e.preventDefault();const units=e.deltaMode===1?16:e.deltaMode===2?host.clientHeight:1;this.camera.fov=THREE.MathUtils.clamp(this.camera.fov*Math.exp(e.deltaY*units*.0012),16,50);this.camera.updateProjectionMatrix();this.draw();},{passive:false});
+    this.resizeObserver=new ResizeObserver(()=>this.resize());this.resizeObserver.observe(host);
+    host.addEventListener('keydown',e=>{
+      if(e.key==='Escape'&&this.aiming){e.preventDefault();this.toggleAim();}
+      if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','+','=','-'].includes(e.key))return;
+      e.preventDefault();
+      if(this.aiming){if(['+','=','-'].includes(e.key)){this.camera.fov=THREE.MathUtils.clamp(this.camera.fov+(e.key==='-'?2:-2),16,50);this.camera.updateProjectionMatrix();this.draw();}return;}
+      const offset=this.camera.position.clone().sub(this.controls.target);const s=new THREE.Spherical().setFromVector3(offset);
+      if(e.key==='ArrowLeft')s.theta-=Math.PI/24;if(e.key==='ArrowRight')s.theta+=Math.PI/24;
+      if(e.key==='ArrowUp')s.phi-=Math.PI/24;if(e.key==='ArrowDown')s.phi+=Math.PI/24;
+      if(e.key==='+'||e.key==='=')s.radius*=.9;if(e.key==='-')s.radius/= .9;
+      s.makeSafe();s.radius=THREE.MathUtils.clamp(s.radius,this.controls.minDistance,this.controls.maxDistance);
+      this.camera.position.copy(this.controls.target).add(offset.setFromSpherical(s));this.controls.update();this.draw();
+    });
+    this.renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();this.events.onError('Die 3D-Verbindung wurde unterbrochen. Bitte lade die Seite neu.');});
+    this.resize();
+  }
+  draw(){if(this.pending)return;this.pending=true;requestAnimationFrame(()=>{this.pending=false;this.renderer.render(this.scene,this.camera);});}
+  resize(){const w=Math.max(this.host.clientWidth,1),h=Math.max(this.host.clientHeight,1);this.renderer.setSize(w,h);this.camera.aspect=w/h;this.camera.updateProjectionMatrix();if(this.model&&!this.aiming)this.fit();else this.draw();}
+  async load(weapon,equipment){
+    this.weapon=weapon;this.equipment={...equipment};const ticket=++this.request;
+    this.exitAim();this.events.onLoading(weapon.name);
+    if(this.model){this.scene.remove(this.model);this.disposeModel(this.model);this.model=null;}
+    this.draw();
+    try{
+      const gltf=await new GLTFLoader().loadAsync(weapon.model);
+      if(ticket!==this.request){this.disposeModel(gltf.scene);return;}
+      const root=gltf.scene;root.rotation.y=weapon.rotationY??-Math.PI/2;
+      root.traverse(n=>{
+        if(!n.isMesh)return;
+        const materials=Array.isArray(n.material)?n.material:[n.material];
+        for(const m of materials){
+          if(m.name==='reticle_preview')m.toneMapped=false;
+          for(const value of Object.values(m))if(value?.isTexture)value.anisotropy=Math.min(this.renderer.capabilities.getMaxAnisotropy(),4);
+        }
+      });
+      this.model=root;this.scene.add(root);root.updateMatrixWorld(true);
+      if(weapon.id==='m4'){
+        this.optic=root.getObjectByName('ATT_Optic');this.reticle=root.getObjectByName('OPT_Reticle');
+        if(!this.optic||!this.reticle)throw new Error('Das M4-Visier konnte nicht zugeordnet werden.');
+        this.reticle.traverse(n=>{if(!n.isMesh)return;const g=n.geometry.clone();g.computeBoundingBox();const c=g.boundingBox.getCenter(new THREE.Vector3());g.translate(-c.x,-c.y,-c.z);g.scale(1.5,1.5,1.5);g.translate(c.x,c.y,c.z);n.geometry=g;});
+      }else{this.optic=null;this.reticle=null;}
+      this.configure(this.equipment);this.side=1;this.fit();this.events.onReady(weapon.name);
+    }catch(error){if(ticket===this.request)this.events.onError(error.message||'Die 3D-Ansicht konnte nicht geladen werden.');}
+  }
+  configure(equipment){
+    this.equipment={...equipment};this.exitAim();
+    if(this.weapon?.id==='m4'&&this.model){
+      const equipped=equipment.optic==='rdo01';this.optic.visible=equipped;this.reticle.visible=false;
+      for(const name of ['PART_FrontSight','PART_RearSight']){const part=this.model.getObjectByName(name);if(part)part.visible=!equipped;}
+    }
+    this.draw();
+  }
+  bounds(){const box=new THREE.Box3();this.model?.traverseVisible(n=>{if(n.isMesh){n.geometry.computeBoundingBox();box.union(n.geometry.boundingBox.clone().applyMatrix4(n.matrixWorld));}});return box;}
+  fit(){
+    if(!this.model)return;this.exitAim();this.model.updateMatrixWorld(true);const box=this.bounds();if(box.isEmpty())return;
+    const center=box.getCenter(new THREE.Vector3());const radius=Math.max(box.getSize(new THREE.Vector3()).length()/2,.01);
+    this.camera.fov=33;const half=THREE.MathUtils.degToRad(this.camera.fov)/2;const horizontal=Math.atan(Math.tan(half)*this.camera.aspect);
+    const direction=new THREE.Vector3(.13,.15,this.side).normalize();const right=new THREE.Vector3().crossVectors(this.camera.up,direction).normalize();const up=new THREE.Vector3().crossVectors(direction,right).normalize();let distance=0;
+    for(const x of [box.min.x,box.max.x])for(const y of [box.min.y,box.max.y])for(const z of [box.min.z,box.max.z]){const p=new THREE.Vector3(x,y,z).sub(center);distance=Math.max(distance,Math.abs(p.dot(right))/Math.tan(horizontal)+p.dot(direction),Math.abs(p.dot(up))/Math.tan(half)+p.dot(direction));}
+    distance=Math.max(radius*.3,distance*1.14);this.controls.target.copy(center);this.camera.position.copy(center).addScaledVector(direction,distance);
+    this.camera.near=Math.max(.0005,radius/300);this.camera.far=Math.max(20,distance*100);this.camera.updateProjectionMatrix();
+    this.controls.minDistance=Math.max(.008,radius*.08);this.controls.maxDistance=Math.max(10,distance*10);this.controls.enabled=true;this.controls.update();this.draw();
+  }
+  flip(){this.side*=-1;this.fit();}
+  toggleAim(){
+    if(this.aiming){this.exitAim();this.draw();return;}
+    if(this.weapon?.id!=='m4'||this.equipment.optic!=='rdo01'||!this.model)return;
+    const owner=this.model.getObjectByName('M4_GameAsset');const data=owner?.userData;
+    if(!Array.isArray(data?.optic_eye_gltf)||!Array.isArray(data?.optic_target_gltf))return;
+    this.savedCamera={position:this.camera.position.clone(),target:this.controls.target.clone(),fov:this.camera.fov};
+    const target=owner.localToWorld(new THREE.Vector3().fromArray(data.optic_target_gltf));
+    const eye=owner.localToWorld(new THREE.Vector3().fromArray(data.optic_eye_gltf));
+    const rear=owner.localToWorld(new THREE.Vector3().fromArray(data.optic_rear_gltf));
+    const forward=target.clone().sub(eye).normalize();this.camera.position.copy(rear).addScaledVector(forward,.00682);
+    this.controls.target.copy(target);this.camera.fov=34.53798914;this.camera.near=.0005;this.camera.updateProjectionMatrix();this.camera.lookAt(target);
+    this.controls.enabled=false;this.reticle.visible=true;this.aiming=true;this.events.onAimChange(true);this.draw();
+  }
+  exitAim(){
+    if(!this.aiming)return;this.aiming=false;if(this.reticle)this.reticle.visible=false;
+    if(this.savedCamera){this.camera.position.copy(this.savedCamera.position);this.controls.target.copy(this.savedCamera.target);this.camera.fov=this.savedCamera.fov;this.camera.updateProjectionMatrix();this.controls.enabled=true;this.controls.update();}
+    this.events.onAimChange(false);
+  }
+  disposeModel(root){const gs=new Set(),ms=new Set(),ts=new Set();root.traverse(n=>{if(!n.isMesh)return;gs.add(n.geometry);for(const m of Array.isArray(n.material)?n.material:[n.material]){ms.add(m);for(const v of Object.values(m))if(v?.isTexture)ts.add(v);}});for(const g of gs)g.dispose();for(const m of ms)m.dispose();for(const t of ts)t.dispose();}
+  snapshot(){
+    this.camera.updateMatrixWorld(true);const visible=[];this.model?.traverseVisible(n=>{if(n.isMesh)visible.push(n.name);});
+    return {weapon:this.weapon?.id,modelLoaded:!!this.model,request:this.request,visibleMeshNames:visible,opticVisible:!!this.optic?.visible,reticleVisible:!!this.reticle?.visible,aiming:this.aiming,
+      ironVisible:this.weapon?.id==='m4'?['PART_FrontSight','PART_RearSight'].some(n=>this.model?.getObjectByName(n)?.visible):null,
+      camera:this.camera.position.toArray(),target:this.controls.target.toArray(),
+      reticleNdc:this.reticle&&this.aiming?new THREE.Box3().setFromObject(this.reticle,true).getCenter(new THREE.Vector3()).project(this.camera).toArray():null};
+  }
+}

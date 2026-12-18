@@ -1,0 +1,50 @@
+{
+  "license": "LicenseRef-User-Commissioned; Three.js MIT license is included in vendor.",
+  "assets": [
+    {
+      "id": "m4",
+      "sourceSHA256": "ee19a4fd38cd7a6ac78d763d583a1f60cdccef8dcd7801cdf5e390e7e9155539",
+      "sourceBytes": 80792736,
+      "webPath": "fps-shooter/klassen-editor/assets/m4.glb",
+      "webSHA256": "86c999a1821762f19a7daf3118e56760e75676884296574686b7dbc29de181bb",
+      "webBytes": 18008536,
+      "geometryBytesUnchanged": true
+    },
+    {
+      "id": "mp5",
+      "sourceSHA256": "993e255d14f89d8adec300240a2e3b05cd87ca5a2b600af8f1ad269b70dad8dd",
+      "sourceBytes": 80037564,
+      "webPath": "fps-shooter/klassen-editor/assets/mp5.glb",
+      "webSHA256": "827d3435dc322fd1120d4029f3f829290d4f2211044e7eb4ab345db2d8691dfd",
+      "webBytes": 17253332,
+      "geometryBytesUnchanged": true
+    },
+    {
+      "id": "p17",
+      "sourceSHA256": "f011d58e04351671094e8cdc33edbece6d3d392d11da419e1dc1f1dacb3d4030",
+      "sourceBytes": 9185200,
+      "webPath": "fps-shooter/klassen-editor/assets/p17.glb",
+      "webSHA256": "02bf601dfb201c8cd5d315d3a01c1dd95322527697de2afaeb9cc91012e8f19c",
+      "webBytes": 6730140,
+      "geometryBytesUnchanged": true
+    },
+    {
+      "id": "kar",
+      "sourceSHA256": "60a58cb8ae54bad3e50d21beaa5e26d891998fb7d12435042f20a62b3bbf9651",
+      "sourceBytes": 52995944,
+      "webPath": "fps-shooter/klassen-editor/assets/kar.glb",
+      "webSHA256": "bbb48376dd78f285dc4936d88690d4f560cf34d9fdfa9e288a964fa57b813322",
+      "webBytes": 11502004,
+      "geometryBytesUnchanged": true
+    },
+    {
+      "id": "double",
+      "sourceSHA256": "cd50bc91790e90d7a06006e2c3ebf8361e295bebf1a59361dd70aada7a311f0c",
+      "sourceBytes": 49078260,
+      "webPath": "fps-shooter/klassen-editor/assets/double.glb",
+      "webSHA256": "f2a55cd26f621fbd67f60095776a6dc384ff3231bda74ab2ccf23c9edc14237e",
+      "webBytes": 10282056,
+      "geometryBytesUnchanged": true
+    }
+  ]
+}

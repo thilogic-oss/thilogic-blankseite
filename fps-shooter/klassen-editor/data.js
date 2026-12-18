@@ -1,0 +1,33 @@
+export const weapons = [
+  {id:'m4',name:'M4',category:'Sturmgewehr',short:'STG',role:'Vielseitiger Allrounder',model:'assets/m4.glb',image:'assets/m4.webp',standard:{optic:'Kimme und Korn',grip:'Standard-Griffstück',foregrip:'Standard-Handschutz',stock:'Standard-Schaft',ammo:'Standardmunition',barrel:'Standardlauf'}},
+  {id:'mp5',name:'MP5',category:'Maschinenpistole',short:'MP',role:'Kompakt und nah dran',model:'assets/mp5.glb',image:'assets/mp5.webp',standard:{optic:'Kimme und Korn',grip:'Standard-Griffstück',foregrip:'Standard-Handschutz',stock:'Standard-Schaft',ammo:'Standardmunition',barrel:'Standardlauf'}},
+  {id:'p17',name:'P17',category:'Pistole',short:'P',role:'Deine kompakte Zweitwaffe',model:'assets/p17.glb',image:'assets/p17.webp',rotationY:0,standard:{optic:'Kimme und Korn',grip:'Standard-Griffstück',foregrip:'Nicht vorgesehen',stock:'Nicht vorgesehen',ammo:'Standardmunition',barrel:'Standardlauf'}},
+  {id:'kar',name:'Kar',category:'Repetiergewehr',short:'REP',role:'Ruhig. Bewusst. Präzise.',model:'assets/kar.glb',image:'assets/kar.webp',standard:{optic:'Kimme und Korn',grip:'Integriertes Griffstück',foregrip:'Standard-Vorderschaft',stock:'Holzschaft',ammo:'Standardmunition',barrel:'Standardlauf'}},
+  {id:'double',name:'Doppelflinte',category:'Schrotflinte',short:'SG',role:'Zwei Läufe. Ein klarer Auftritt.',model:'assets/double.glb',image:'assets/double.webp',standard:{optic:'Kornschiene',grip:'Integriertes Griffstück',foregrip:'Standard-Vorderschaft',stock:'Holzschaft',ammo:'Standardmunition',barrel:'Standard-Laufpaar'}}
+];
+export const slots = [
+  {id:'optic',name:'Visier',description:'Die Zielansicht deiner Waffe.',planned:'Weitere Visiere',note:'RDO-01 ist unser erster eigener Aufsatz und aktuell für die M4 angepasst.'},
+  {id:'grip',name:'Griffstück',description:'Der normale Griff am Abzug.',planned:'Alternative Griffstücke',note:'Griffstück und Vordergriff bleiben zwei eigene Kategorien.'},
+  {id:'foregrip',name:'Vordergriff',description:'Der vordere Griffbereich.',planned:'Zusätzliche Vordergriffe',note:'Die vorhandenen Handschützer und Vorderschäfte bleiben Teil der Grundwaffe.'},
+  {id:'stock',name:'Schaft',description:'Die Schulterauflage deiner Waffe.',planned:'Alternative Schäfte',note:'Zunächst zeigen wir die vorhandenen Schäfte der Grundmodelle.'},
+  {id:'ammo',name:'Munition',description:'Die Munitionsauswahl deiner Klasse.',planned:'Munitionsvarianten',note:'Spielwerte und konkrete Munitionsvarianten sind noch nicht festgelegt.'},
+  {id:'barrel',name:'Lauf',description:'Der Lauf bzw. das Laufpaar.',planned:'Alternative Läufe',note:'Neue Läufe brauchen eigene Modelle und eine passende Aufnahme an der jeweiligen Waffe.'}
+];
+export const defaults = () => Object.fromEntries(slots.map(s=>[s.id,'standard']));
+export function validLoadout(value) {
+  if (!value || typeof value !== 'object' || !weapons.some(w=>w.id===value.weapon)) return null;
+  const attachments=defaults();
+  if (value.weapon==='m4' && value.attachments?.optic==='rdo01') attachments.optic='rdo01';
+  return {id:typeof value.id==='string' ? value.id.slice(0,100) : null,name:typeof value.name==='string' ? value.name.slice(0,40) : 'Meine Klasse',weapon:value.weapon,attachments};
+}
+export function slotIcon(id) {
+  const shapes={
+    optic:'<circle cx="12" cy="10" r="6"/><path d="M6 17h12v3H6zM10 10h4M12 8v4"/>',
+    grip:'<path d="M7 4h10v5l-3 2-1 10H6l2-11-2-2z"/><path d="M9 13h3M8 16h3"/>',
+    foregrip:'<path d="M4 4h16v4H4zM8 8h8l-1 13H9zM10 12h4M10 16h4"/>',
+    stock:'<path d="M3 9h11l5-4h2v15h-4l-3-7H3z"/>',
+    ammo:'<path d="M8 19V8l4-6 4 6v11zM7 19h10v3H7zM8 9h8"/>',
+    barrel:'<path d="M3 9h15v6H3zM18 7h3v10h-3M5 9v6"/>'
+  };
+  return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${shapes[id]}</svg>`;
+}
