@@ -5,6 +5,14 @@ export const weapons = [
   {id:'kar',name:'Kar',category:'Repetiergewehr',short:'REP',role:'Ruhig. Bewusst. Präzise.',model:'assets/kar.glb',image:'assets/kar.webp',standard:{optic:'Kimme und Korn',grip:'Integriertes Griffstück',foregrip:'Standard-Vorderschaft',stock:'Holzschaft',ammo:'Standardmunition',barrel:'Standardlauf'}},
   {id:'double',name:'Doppelflinte',category:'Schrotflinte',short:'SG',role:'Zwei Läufe. Ein klarer Auftritt.',model:'assets/double.glb',image:'assets/double.webp',standard:{optic:'Kornschiene',grip:'Integriertes Griffstück',foregrip:'Standard-Vorderschaft',stock:'Holzschaft',ammo:'Standardmunition',barrel:'Standard-Laufpaar'}}
 ];
+export const weaponClasses = [
+  {id:'assault',name:'Sturmgewehre',weapons:['m4']},
+  {id:'smg',name:'Maschinenpistolen',weapons:['mp5']},
+  {id:'pistol',name:'Pistolen',weapons:['p17']},
+  {id:'rifle',name:'Repetiergewehre',weapons:['kar']},
+  {id:'shotgun',name:'Schrotflinten',weapons:['double']}
+];
+export const classForWeapon = id => weaponClasses.find(group=>group.weapons.includes(id));
 export const slots = [
   {id:'optic',name:'Visier',description:'Die Zielansicht deiner Waffe.',planned:'Weitere Visiere',note:'RDO-01 ist unser erster eigener Aufsatz und aktuell für die M4 angepasst.'},
   {id:'grip',name:'Griffstück',description:'Der normale Griff am Abzug.',planned:'Alternative Griffstücke',note:'Griffstück und Vordergriff bleiben zwei eigene Kategorien.'},
