@@ -1,22 +1,47 @@
-import {weapons,weaponClasses,classForWeapon,slots,slotsForWeapon,defaults,validLoadout,slotIcon} from './data.js?v=4';
-import {WeaponPreview} from './preview.js?v=4';
+import {weapons,weaponClasses,classForWeapon,slots,slotsForWeapon,defaults,slotIcon} from './data.js?v=5';
+import {weaponSlots,CLASS_STORE as STORE,CLASS_DRAFT as DRAFT,LEGACY_STORE,LEGACY_DRAFT,newClass,validClass} from './loadout.js?v=5';
+import {WeaponPreview} from './preview.js?v=5';
 
 const $=id=>document.getElementById(id);
-const STORE='thilogic.fps.classes.v1',DRAFT='thilogic.fps.draft.v1';
+let classLoadout=newClass(),activeWeaponSlot='primary',pageView='overview';
 let saved=[],activeSlot='optic',preview=null,toastTimer,modelReady=false;
 let inspectionActive=false,aimingActive=false;
 const mountElements=new Map(),connectorElements=new Map();let connectorPending=false;
-let loadout={id:null,name:'Meine Klasse 01',weapon:'m4',attachments:defaults()};
+let loadout=classLoadout.weapons[activeWeaponSlot];
 try{
- const records=JSON.parse(localStorage.getItem(STORE)||'[]');
- if(Array.isArray(records))saved=records.map(validLoadout).filter(Boolean);
- const draft=validLoadout(JSON.parse(localStorage.getItem(DRAFT)||'null'));if(draft)loadout=draft;
+ const records=JSON.parse(localStorage.getItem(STORE)??localStorage.getItem(LEGACY_STORE)??'[]');
+ if(Array.isArray(records))saved=records.map(validClass).filter(Boolean);
+ const draft=validClass(JSON.parse(localStorage.getItem(DRAFT)??localStorage.getItem(LEGACY_DRAFT)??'null'));if(draft)classLoadout=draft;
+ loadout=classLoadout.weapons[activeWeaponSlot];
 }catch{ /* A broken/unavailable browser store does not block the editor. */ }
 const currentWeapon=()=>weapons.find(w=>w.id===loadout.weapon);
 function toast(message){clearTimeout(toastTimer);$('toast').textContent=message;$('toast').hidden=false;toastTimer=setTimeout(()=>$('toast').hidden=true,3500);}
 function dirty(){
- $('save-state').textContent='Ungespeicherte Änderung';$('save-class').disabled=!loadout.name.trim();
- try{localStorage.setItem(DRAFT,JSON.stringify(loadout));}catch{/* Saving remains an explicit operation. */}
+ $('save-state').textContent='Ungespeicherte Änderung';$('save-class').disabled=!classLoadout.name.trim();
+ try{localStorage.setItem(DRAFT,JSON.stringify(classLoadout));}catch{/* Saving remains an explicit operation. */}
+}
+function renderOverview(){
+ const list=$('weapon-slots');list.replaceChildren();
+ for(const slot of weaponSlots){
+  const selected=classLoadout.weapons[slot.id],w=weapons.find(w=>w.id===selected.weapon);
+  const button=document.createElement('button');button.type='button';button.className='weapon-slot-card';button.dataset.weaponSlot=slot.id;button.setAttribute('aria-label',slot.name+' auswählen und bearbeiten');
+  const top=document.createElement('span');top.className='weapon-slot-heading';const title=document.createElement('span');title.textContent=slot.name;const action=document.createElement('span');action.className='weapon-slot-action';action.textContent='Waffe bearbeiten';top.append(title,action);
+  const image=document.createElement('img');image.src=w.image;image.width=960;image.height=540;image.alt=w.name+' – '+slot.name;
+  const details=document.createElement('span');details.className='weapon-slot-details';const category=document.createElement('span');category.className='eyebrow';category.textContent=w.category;const name=document.createElement('strong');name.textContent=w.name;const equipment=document.createElement('span');equipment.className='weapon-slot-equipment';equipment.textContent=selected.attachments.optic==='rdo01'?'RDO-01 Rotpunkt':'Standardausstattung';details.append(category,name,equipment);
+  button.append(top,image,details);button.addEventListener('click',()=>openWeaponSlot(slot.id));list.append(button);
+ }
+}
+function showOverview(focus=true){
+ if(preview?.aiming)preview.toggleAim();if(preview?.inspecting)preview.setInspecting(false);
+ pageView='overview';$('weapon-editor').hidden=true;$('loadout-overview').hidden=false;$('editor-location').textContent='Ausrüstung';document.querySelector('.skip-link').href='#loadout-overview';
+ renderOverview();if(focus)document.querySelector(`[data-weapon-slot="${activeWeaponSlot}"]`)?.focus({preventScroll:true});
+}
+function openWeaponSlot(id){
+ const slot=weaponSlots.find(s=>s.id===id);if(!slot)return;
+ if(preview?.aiming)preview.toggleAim();if(preview?.inspecting)preview.setInspecting(false);
+ activeWeaponSlot=id;loadout=classLoadout.weapons[id];activeSlot='optic';pageView='weapon';
+ $('loadout-overview').hidden=true;$('weapon-editor').hidden=false;$('weapon-edit-title').textContent=slot.name+' auswählen';$('editor-location').textContent=slot.name;document.querySelector('.skip-link').href='#workspace';
+ renderAll();ensurePreview();beginLoad();$('weapon-edit-title').focus({preventScroll:true});
 }
 function renderWeapons(){
  const list=$('weapon-list');list.replaceChildren();
@@ -61,7 +86,7 @@ function buildMounts(){
   select.addEventListener('focus',()=>{activeSlot=slot.id;updateActiveMount();});
   select.addEventListener('change',()=>{
    if(!optionsFor(slot).some(o=>o.id===select.value&&!o.disabled))return;
-   activeSlot=slot.id;loadout.attachments[slot.id]=select.value;renderMounts();updateCaption();preview?.configure(loadout.attachments);dirty();
+   activeSlot=slot.id;loadout.attachments[slot.id]=select.value;renderMounts();updateCaption();preview?.configure(loadout.attachments);renderOverview();dirty();
   });
  }
 }
@@ -130,38 +155,40 @@ function renderCatalog(){
 function refreshSaved(){
  const select=$('saved-classes');select.replaceChildren();const first=document.createElement('option');first.value='';first.textContent=`Klasse laden (${saved.length})`;select.append(first);
  for(const record of saved){const o=document.createElement('option');o.value=record.id;o.textContent=record.name;select.append(o);}
- select.value=saved.some(r=>r.id===loadout.id)?loadout.id:'';
+ select.value=saved.some(r=>r.id===classLoadout.id)?classLoadout.id:'';
 }
 function renderAll(){
- $('class-name').value=loadout.name;renderClasses();renderWeapons();renderMounts();updateCaption();renderCatalog();refreshSaved();$('save-class').disabled=!loadout.name.trim();
+ $('class-name').value=classLoadout.name;renderClasses();renderWeapons();renderMounts();updateCaption();renderCatalog();refreshSaved();renderOverview();$('save-class').disabled=!classLoadout.name.trim();
 }
-function beginLoad(){modelReady=false;$('model-poster').hidden=false;$('model-loading').hidden=false;preview?.load(currentWeapon(),loadout.attachments);}
+function beginLoad(){modelReady=false;updateViewUi();$('model-poster').hidden=false;$('model-loading').hidden=false;preview?.load(currentWeapon(),loadout.attachments);}
 function selectWeapon(id){
  if(id===loadout.weapon)return;
  const hadOptic=loadout.attachments.optic==='rdo01';loadout.weapon=id;loadout.attachments=defaults(id);renderAll();dirty();beginLoad();
  if(hadOptic&&id!=='m4')toast('Waffe gewechselt. Das Standardvisier ist aktiv.');
 }
-$('class-name').addEventListener('input',e=>{loadout.name=e.target.value;dirty();});
+$('class-name').addEventListener('input',e=>{classLoadout.name=e.target.value;dirty();});
 $('save-class').addEventListener('click',()=>{
- const name=loadout.name.trim();if(!name){$('class-name').focus();return;}
- const copy=validLoadout({...loadout,name,id:loadout.id||crypto.randomUUID()});
+ const name=classLoadout.name.trim();if(!name){$('class-name').focus();return;}
+ const copy=validClass({...classLoadout,name,id:classLoadout.id||crypto.randomUUID()});
  const next=saved.filter(r=>r.id!==copy.id);next.push(copy);
- try{localStorage.setItem(STORE,JSON.stringify(next));localStorage.setItem(DRAFT,JSON.stringify(copy));saved=next;loadout=copy;refreshSaved();$('save-state').textContent='Auf diesem Gerät gespeichert';toast('Klasse gespeichert.');}
+ try{localStorage.setItem(STORE,JSON.stringify(next));localStorage.setItem(DRAFT,JSON.stringify(copy));saved=next;classLoadout=copy;loadout=classLoadout.weapons[activeWeaponSlot];refreshSaved();renderOverview();$('save-state').textContent='Auf diesem Gerät gespeichert';toast('Klasse mit beiden Waffen gespeichert.');}
  catch{toast('Speichern ist in diesem Browser nicht verfügbar. Deine aktuelle Auswahl bleibt erhalten.');}
 });
 $('saved-classes').addEventListener('change',e=>{
  const selected=saved.find(r=>r.id===e.target.value);if(!selected)return;
- loadout=validLoadout(selected);activeSlot='optic';renderAll();beginLoad();try{localStorage.setItem(DRAFT,JSON.stringify(loadout));}catch{}
+ classLoadout=validClass(selected);activeWeaponSlot='primary';loadout=classLoadout.weapons.primary;activeSlot='optic';renderAll();showOverview();try{localStorage.setItem(DRAFT,JSON.stringify(classLoadout));}catch{}
  $('save-state').textContent='Gespeicherte Klasse geladen';toast('Klasse geladen.');
 });
-$('new-class').addEventListener('click',()=>{loadout={id:null,name:`Meine Klasse ${String(saved.length+1).padStart(2,'0')}`,weapon:'m4',attachments:defaults()};activeSlot='optic';renderAll();dirty();beginLoad();});
+$('new-class').addEventListener('click',()=>{classLoadout=newClass(`Meine Klasse ${String(saved.length+1).padStart(2,'0')}`);activeWeaponSlot='primary';loadout=classLoadout.weapons.primary;activeSlot='optic';renderAll();showOverview();dirty();});
+$('back-to-loadout').addEventListener('click',()=>showOverview());
 $('inspect-view').addEventListener('click',()=>{preview?.setInspecting(!preview.inspecting);$('canvas-host').focus({preventScroll:true});});
 $('reset-view').addEventListener('click',()=>{if(preview?.inspecting)preview.fit();});$('flip-view').addEventListener('click',()=>preview?.flip());$('aim-view').addEventListener('click',()=>{preview?.toggleAim();$('canvas-host').focus({preventScroll:true});});
 document.addEventListener('keydown',e=>{if(e.key!=='Escape'||$('catalog-dialog').open)return;if(preview?.aiming){e.preventDefault();preview.toggleAim();}else if(preview?.inspecting){e.preventDefault();preview.setInspecting(false);}});
 $('open-catalog').addEventListener('click',()=>$('catalog-dialog').showModal());$('close-catalog').addEventListener('click',()=>$('catalog-dialog').close());
 $('catalog-dialog').addEventListener('click',e=>{if(e.target===$('catalog-dialog')){const b=e.target.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)e.target.close();}});
-buildMounts();renderAll();
-try{
+function ensurePreview(){
+ if(preview)return;
+ try{
  preview=new WeaponPreview($('canvas-host'),{
   onLoading:name=>{modelReady=false;$('model-loading').textContent=`${name} wird in 3D geladen …`;$('model-loading').hidden=false;$('model-poster').hidden=false;updateViewUi();},
   onReady:()=>{modelReady=true;$('model-loading').hidden=true;$('model-poster').hidden=true;updateViewUi();},
@@ -169,6 +196,8 @@ try{
   onFrame:queueConnectors,
   onAimChange:enabled=>{aimingActive=enabled;updateViewUi();},
   onInspectChange:enabled=>{inspectionActive=enabled;updateViewUi();}
- });beginLoad();
+ });
 }catch{$('model-loading').textContent='3D ist in diesem Browser nicht verfügbar. Du kannst deine Klasse weiterhin zusammenstellen.';}
-Object.defineProperty(window,'fpsEditor',{value:Object.freeze({snapshot(){return {loadout:JSON.parse(JSON.stringify(loadout)),activeSlot,activeClass:classForWeapon(loadout.weapon).id,visibleWeaponIds:[...document.querySelectorAll('[data-weapon]')].map(e=>e.dataset.weapon),visibleSlots:slotsForWeapon(loadout.weapon).map(s=>s.id),connectors:[...connectorElements].filter(([,line])=>line.isConnected).map(([id,line])=>({id,visible:line.style.display!=='none',node:line.dataset.node,end:[Number(line.dataset.endX),Number(line.dataset.endY)]})),savedCount:saved.length,modelReady,preview:preview?.snapshot()??null};}})});
+}
+buildMounts();renderAll();
+Object.defineProperty(window,'fpsEditor',{value:Object.freeze({snapshot(){return {loadout:JSON.parse(JSON.stringify({id:classLoadout.id,name:classLoadout.name,...loadout})),classLoadout:JSON.parse(JSON.stringify(classLoadout)),pageView,activeWeaponSlot,activeSlot,activeClass:classForWeapon(loadout.weapon).id,visibleWeaponIds:[...document.querySelectorAll('[data-weapon]')].map(e=>e.dataset.weapon),visibleSlots:slotsForWeapon(loadout.weapon).map(s=>s.id),connectors:[...connectorElements].filter(([,line])=>line.isConnected).map(([id,line])=>({id,visible:line.style.display!=='none',node:line.dataset.node,end:[Number(line.dataset.endX),Number(line.dataset.endY)]})),savedCount:saved.length,modelReady,preview:preview?.snapshot()??null};}})});

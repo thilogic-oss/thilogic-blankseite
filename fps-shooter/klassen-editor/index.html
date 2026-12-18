@@ -1,10 +1,12 @@
 <!doctype html>
-<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#141615"><meta name="description" content="Wähle deine Waffenklasse und passe deine Waffe mit Aufsatz-Dropdowns direkt am 3D-Modell an."><title>Klassen Editor · FPS Shooter · Thilogic</title><link rel="icon" href="data:,"><link rel="stylesheet" href="editor.css"><link rel="stylesheet" href="workbench.css?v=4"><script type="importmap">{"imports":{"three":"./assets/vendor/three.module.js"}}</script></head>
-<body class="workbench-page"><a class="skip-link" href="#workspace">Zum Editor</a>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#141615"><meta name="description" content="Stelle Hauptwaffe und Sekundärwaffe zusammen und bearbeite ihre Aufsätze direkt am 3D-Modell."><title>Klassen Editor · FPS Shooter · Thilogic</title><link rel="icon" href="data:,"><link rel="stylesheet" href="editor.css"><link rel="stylesheet" href="workbench.css?v=5"><script type="importmap">{"imports":{"three":"./assets/vendor/three.module.js"}}</script></head>
+<body class="workbench-page"><a class="skip-link" href="#loadout-overview">Zur Ausrüstung</a>
 <header class="topbar"><a class="brand" href="../../">Thilogic<span>.</span></a><nav aria-label="Hauptnavigation"><a href="../">FPS Shooter</a><a href="./" aria-current="page">Klassen Editor</a></nav><span class="brand-label">GAME WORKSHOP</span></header>
 <main class="editor-main">
-<section class="workbench-heading"><div class="workbench-title"><div class="breadcrumb"><a href="../">FPS Shooter</a><span aria-hidden="true">/</span><span>Werkbank</span></div><h1>Klassen Editor<span>.</span></h1></div>
+<section class="workbench-heading"><div class="workbench-title"><div class="breadcrumb"><a href="../">FPS Shooter</a><span aria-hidden="true">/</span><span id="editor-location">Ausrüstung</span></div><h1>Klassen Editor<span>.</span></h1></div>
 <section class="loadout-bar" aria-label="Gespeicherte Klasse verwalten"><div class="class-name"><label for="class-name">Deine Zusammenstellung</label><input id="class-name" type="text" maxlength="40" value="Meine Klasse 01" autocomplete="off"><span id="save-state">Noch nicht gespeichert</span></div><div class="class-actions"><label class="sr-only" for="saved-classes">Gespeicherte Klasse laden</label><select id="saved-classes"><option value="">Klasse laden</option></select><button class="button secondary" id="new-class" type="button">Neu</button><button class="button primary" id="save-class" type="button">Klasse speichern</button></div></section></section>
+<section id="loadout-overview" class="loadout-overview" aria-labelledby="loadout-title"><div class="loadout-intro"><div><p class="eyebrow">DEINE AUSRÜSTUNG</p><h2 id="loadout-title" tabindex="-1">Zwei Waffen. Deine Klasse.</h2><p>Wähle einen Waffenslot, um seine Waffe und Aufsätze zu bearbeiten.</p></div><span class="loadout-stage-label">AUSRÜSTUNG</span></div><div id="weapon-slots" class="weapon-slots"></div><p class="loadout-later">Zunächst Hauptwaffe und Sekundärwaffe. Weitere Ausrüstung kommt später dazu.</p></section>
+<section id="weapon-editor" hidden aria-labelledby="weapon-edit-title"><div class="weapon-editor-nav"><button class="button secondary" id="back-to-loadout" type="button">Zur Ausrüstung</button><div><p class="eyebrow">WAFFENSLOT BEARBEITEN</p><h2 id="weapon-edit-title" tabindex="-1">Hauptwaffe auswählen</h2></div></div>
 <section class="class-navigation" aria-labelledby="classes-title"><h2 id="classes-title">Waffenklasse</h2><div id="class-tabs" role="tablist" aria-label="Waffenklasse wählen"></div></section>
 <div class="workspace" id="workspace">
 <aside class="weapon-library panel" id="weapon-class-panel" aria-labelledby="weapons-title"><div class="panel-heading"><h2 id="weapons-title">Waffen</h2><span id="weapon-count">1 Waffe</span></div><p id="library-class-label" class="library-class-label">Sturmgewehre</p><div id="weapon-list" class="weapon-list" role="group" aria-label="Waffe in dieser Klasse auswählen"></div><p class="library-note">Wähle eine Waffe und passe die markierten Bereiche direkt am Modell an.</p></aside>
@@ -16,8 +18,9 @@
 </section>
 </div>
 <div class="workbench-bottom"><p id="attachment-note">Wähle einen markierten Bereich, um seine Ausstattung zu ändern.</p><div><span class="local-storage-note">Klassen bleiben in diesem Browser.</span><button class="text-button" id="open-catalog" type="button">Aufsatzübersicht</button></div></div>
+</section>
 </main>
 <dialog id="catalog-dialog" aria-labelledby="catalog-title"><div class="dialog-heading"><div><p class="eyebrow" id="catalog-scope">AUFSATZKATEGORIEN</p><h2 id="catalog-title">Aufsatzübersicht</h2></div><button class="icon-button" id="close-catalog" type="button" aria-label="Aufsatzübersicht schließen">Schließen</button></div><div id="catalog-list" class="catalog-list"></div></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 <noscript><p class="noscript">Der Klassen Editor benötigt JavaScript.</p></noscript>
-<script type="module" src="editor.js?v=4"></script></body></html>
+<script type="module" src="editor.js?v=5"></script></body></html>

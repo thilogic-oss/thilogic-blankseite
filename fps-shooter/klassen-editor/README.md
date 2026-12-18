@@ -3,7 +3,15 @@
 Buildless HTML/ES modules, hosted by the existing GitHub Pages site.
 Entry: `/fps-shooter/`; editor: `/fps-shooter/klassen-editor/`.
 
-Workbench revision 4: weapon classes are selected across the top. The left
+Workbench revision 5 starts with a two-slot loadout overview: Hauptwaffe and
+Sekundärwaffe. Each whole card opens the existing class/weapon/attachment menu
+for that slot; Zur Ausrüstung returns to the overview. No weapon-class
+restrictions were requested, so both slots may use any of the existing models.
+Defaults are M4 / P17. Each slot stores its own attachments independently.
+The overview uses existing weapon thumbnails and defers the 3D model load until
+a slot is opened. New/reloaded/saved-class selections start at the overview.
+
+Workbench revision 5: weapon classes are selected across the top. The left
 sidebar only lists members of the selected class (currently one existing model
 per class). Editing uses a fixed camera: mouse orbit, pan, wheel zoom, keyboard
 camera controls and side switching are locked. The explicit `3D ansehen` button
@@ -19,7 +27,7 @@ IDs, weapons and RDO selections survive normalization across R2/R3 category sets
 Base-model geometry is unchanged.
 
 `weaponClasses` in data.js defines the class membership independently of saved
-loadouts. The previous browser storage schema/keys remain compatible. The
+loadouts. The class-category normalization remains compatible with legacy selections. The
 renderer projects cached source-part anchors only when a view changes; it has
 no permanent animation loop. `workbench.css` is scoped to the editor so the
 FPS Shooter landing page keeps its existing appearance.
@@ -34,8 +42,12 @@ The RDO preview replaces both iron-sight mesh groups, preserves the existing
 mount and camera anchors, and uses the centered 1.5x inspection marker.
 It is a visual editor; game hit detection and hand animations are separate work.
 
-Named classes are stored in browser localStorage under `thilogic.fps.classes.v1`;
-the draft uses `thilogic.fps.draft.v1`. No accounts, server-side saves or analytics.
+Named two-weapon classes use `thilogic.fps.loadouts.v2`; drafts use
+`thilogic.fps.loadout-draft.v2`. Old `thilogic.fps.classes.v1` /
+`thilogic.fps.draft.v1` data is read as a migration fallback and left untouched.
+Legacy weapon/attachments become the primary slot and P17 initializes the
+secondary slot. Names, IDs and RDO selections survive. No accounts, server-side
+saves or analytics.
 Changing weapons resets incompatible attachments. Loaded storage is validated.
 
 `assets/PROVENANCE.json` binds each web model to the original source hash.

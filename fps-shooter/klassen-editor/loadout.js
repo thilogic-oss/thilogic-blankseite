@@ -1,0 +1,27 @@
+import {validLoadout,defaults} from './data.js?v=5';
+
+export const weaponSlots=[
+  {id:'primary',name:'Hauptwaffe',defaultWeapon:'m4'},
+  {id:'secondary',name:'Sekundärwaffe',defaultWeapon:'p17'}
+];
+export const CLASS_STORE='thilogic.fps.loadouts.v2',CLASS_DRAFT='thilogic.fps.loadout-draft.v2';
+export const LEGACY_STORE='thilogic.fps.classes.v1',LEGACY_DRAFT='thilogic.fps.draft.v1';
+
+const selection=(value,fallback)=>{
+  const valid=validLoadout(value)||validLoadout({weapon:fallback,attachments:defaults(fallback)});
+  return {weapon:valid.weapon,attachments:valid.attachments};
+};
+export function newClass(name='Meine Klasse 01'){
+  return {version:2,id:null,name,weapons:Object.fromEntries(weaponSlots.map(s=>[s.id,selection(null,s.defaultWeapon)]))};
+}
+export function validClass(value){
+  if(!value||typeof value!=='object')return null;
+  const legacy=validLoadout(value);
+  if(!legacy&&!(value.version===2&&value.weapons&&typeof value.weapons==='object'))return null;
+  return {
+    version:2,
+    id:typeof value.id==='string'?value.id.slice(0,100):null,
+    name:typeof value.name==='string'?value.name.slice(0,40):'Meine Klasse',
+    weapons:{primary:selection(legacy||value.weapons.primary,'m4'),secondary:selection(legacy?null:value.weapons.secondary,'p17')}
+  };
+}
