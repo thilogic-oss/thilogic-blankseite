@@ -27,12 +27,31 @@ export const slotsForWeapon = id => {
   return slots.filter(s=>pistol ? s.id!=='foregrip'&&s.id!=='stock' : s.id!=='trigger');
 };
 export const defaults = (weaponId='m4') => Object.fromEntries(slotsForWeapon(weaponId).map(s=>[s.id,'standard']));
+export const MAX_ATTACHMENTS=3;
+export function equippedAttachments(weaponId,attachments={}){
+  if(!weapons.some(w=>w.id===weaponId)||!attachments||typeof attachments!=='object')return [];
+  return slotsForWeapon(weaponId).filter(s=>typeof attachments[s.id]==='string'&&attachments[s.id]!==''&&attachments[s.id]!=='standard').map(s=>s.id);
+}
+export function planAttachmentChange(weaponId,current,field,value,replaceField=null){
+  const allowed=slotsForWeapon(weaponId).map(s=>s.id);
+  if(!weapons.some(w=>w.id===weaponId)||!allowed.includes(field)||typeof value!=='string'||!value||replaceField&&!allowed.includes(replaceField))return {ok:false,reason:'Diese Kategorie passt nicht zu dieser Waffe.'};
+  const equipped=equippedAttachments(weaponId,current);
+  if(replaceField&&!equipped.includes(replaceField))return {ok:false,reason:'Der gewählte Aufsatz ist nicht mehr belegt.'};
+  if(replaceField&&replaceField!==field&&equipped.includes(field))return {ok:false,reason:'Diese Kategorie ist bereits an einem anderen Platz belegt.'};
+  const attachments={...current};
+  if(replaceField)attachments[replaceField]='standard';
+  attachments[field]=value;
+  const count=equippedAttachments(weaponId,attachments).length;
+  if(count>MAX_ATTACHMENTS)return {ok:false,reason:'Maximal drei Aufsätze pro Waffe. Entferne oder ersetze zuerst einen Aufsatz.'};
+  return {ok:true,attachments,count};
+}
 export function validLoadout(value) {
   if (!value || typeof value !== 'object' || !weapons.some(w=>w.id===value.weapon)) return null;
   // Normalize old category sets to this weapon's class policy. Only pistols
   // retain Trigger; other classes regain stock. Names, IDs and RDO survive.
   const attachments=defaults(value.weapon);
   if (value.weapon==='m4' && value.attachments?.optic==='rdo01') attachments.optic='rdo01';
+  for(const field of equippedAttachments(value.weapon,attachments).slice(MAX_ATTACHMENTS))attachments[field]='standard';
   return {id:typeof value.id==='string' ? value.id.slice(0,100) : null,name:typeof value.name==='string' ? value.name.slice(0,40) : 'Meine Klasse',weapon:value.weapon,attachments};
 }
 export function slotIcon(id) {

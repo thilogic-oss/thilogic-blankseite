@@ -3,6 +3,18 @@
 Buildless HTML/ES modules, hosted by the existing GitHub Pages site.
 Entry: `/fps-shooter/`; editor: `/fps-shooter/klassen-editor/`.
 
+Revision 11 gives each weapon exactly three shared upgrade places. A free
+place opens all class-compatible categories inline; an occupied place can be
+replaced (including changing category) or removed. Visier uses the same budget
+as grip/foregrip/stock/magazine/barrel and pistol Trigger. Standard parts cost
+zero places. The limit is per weapon, not shared between primary/secondary.
+The central pure proposal gate rejects a fourth upgrade before mutation and
+preserves the original state; swapping at the cap or removing is allowed.
+Actual variant availability remains separate: only existing M4 RDO-01 is an
+additional usable asset; planned variants remain disabled. Fixture-only logic
+checks cover three/four-upgrade cases, not fabricated runtime attachments.
+No persistence schema or model asset changes; existing class IDs/optics stay.
+
 Revision 10 starts with five compact numbered classes. Hover/focus changes
 a read-only equipment summary; only activation opens the enlarged editor.
 Hover/navigation never writes storage and initializes no 3D renderer.
@@ -10,7 +22,7 @@ The editor retains direct inline weapon/attachment choices, one large preview,
 the original green/gold theme, and explicit free inspection only.
 
 Weapon fields are square; the adjacent attachment grid uses three columns and
-two rows of square cells, approximately half the weapon height (gap excluded).
+one row of three shared square cells, approximately half the weapon height (gap excluded).
 Primärausrüstung / Taktikausrüstung follow below as unavailable placeholders
 for grenade / shock grenade. Extras are omitted. On narrow phones the small
 cells use their icons with full accessible names; opening them shows labels.
