@@ -1,6 +1,6 @@
-import {weapons,weaponClasses,classForWeapon,slotsForWeapon,defaults,slotIcon,attachmentLimit,weaponAllowedInSlot,equippedAttachments,planAttachmentChange} from './data.js?v=12';
-import {weaponSlots,CLASS_STORE as STORE,CLASS_DRAFT as DRAFT,LEGACY_STORE,LEGACY_DRAFT,newClass,validClass} from './loadout.js?v=12';
-import {CLASS_BANK_STORE,CLASS_COUNT,createClassBank} from './class-bank.js?v=12';
+import {weapons,weaponClasses,classForWeapon,slotsForWeapon,defaults,slotIcon,attachmentLimit,weaponAllowedInSlot,equippedAttachments,planAttachmentChange} from './data.js?v=13';
+import {weaponSlots,CLASS_STORE as STORE,CLASS_DRAFT as DRAFT,LEGACY_STORE,LEGACY_DRAFT,newClass,validClass} from './loadout.js?v=13';
+import {CLASS_BANK_STORE,CLASS_COUNT,createClassBank} from './class-bank.js?v=13';
 import {WeaponPreview} from './preview.js?v=12';
 const $=id=>document.getElementById(id);
 let classLoadout=newClass(),activeWeaponSlot='primary',saved=[],picker=null;

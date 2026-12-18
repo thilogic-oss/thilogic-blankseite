@@ -29,7 +29,10 @@ export const slotsForWeapon = id => {
 export const defaults = (weaponId='m4') => Object.fromEntries(slotsForWeapon(weaponId).map(s=>[s.id,'standard']));
 export const MAX_ATTACHMENTS=3;
 export const attachmentLimit=id=>classForWeapon(id)?.id==='pistol'?2:MAX_ATTACHMENTS;
-export const weaponAllowedInSlot=(id,owner)=>weapons.some(w=>w.id===id)&&(owner==='secondary'||owner==='primary'&&classForWeapon(id)?.id!=='pistol');
+export const weaponAllowedInSlot=(id,owner)=>{
+  const group=classForWeapon(id);
+  return weapons.some(w=>w.id===id)&&!!group&&(owner==='primary'&&group.id!=='pistol'||owner==='secondary'&&group.id==='pistol');
+};
 export function equippedAttachments(weaponId,attachments={}){
   if(!weapons.some(w=>w.id===weaponId)||!attachments||typeof attachments!=='object')return [];
   return slotsForWeapon(weaponId).filter(s=>s.id!=='optic'&&typeof attachments[s.id]==='string'&&attachments[s.id]!==''&&attachments[s.id]!=='standard').map(s=>s.id);

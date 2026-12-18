@@ -3,6 +3,14 @@
 Buildless HTML/ES modules, hosted by the existing GitHub Pages site.
 Entry: `/fps-shooter/`; editor: `/fps-shooter/klassen-editor/`.
 
+Revision 13 restricts the primary slot to assault rifles, SMGs, shotguns and
+repeaters; secondary offers only pistols. The same class predicate guards
+menus, keyboard navigation, selection, stored bank/drafts and template import.
+An old illegal non-pistol secondary resets to P17 while the legal primary,
+class identity and name stay. Swapped pistol-primary/normal-secondary pairs
+move into their correct slots with their actual attachment choices intact.
+Original saved records are not rewritten during read-only loading.
+
 Revision 12 uses a separate optic cell plus three non-optic attachment cells
 per normal weapon; pistols have one optic plus two attachment cells and are
 secondary-only. Headings are simply Visier / Aufsätze. Empty square cells

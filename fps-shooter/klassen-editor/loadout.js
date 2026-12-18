@@ -1,4 +1,4 @@
-import {validLoadout,defaults,weaponAllowedInSlot} from './data.js?v=12';
+import {validLoadout,defaults,weaponAllowedInSlot} from './data.js?v=13';
 
 export const weaponSlots=[
   {id:'primary',name:'Hauptwaffe',defaultWeapon:'m4'},
@@ -22,6 +22,7 @@ export function validClass(value){
   if(!weaponAllowedInSlot(primary.weapon,'primary')){
     const pistol=primary;primary=weaponAllowedInSlot(secondary.weapon,'primary')?secondary:selection(null,'m4');secondary=pistol;
   }
+  if(!weaponAllowedInSlot(secondary.weapon,'secondary'))secondary=selection(null,'p17');
   return {
     version:2,
     id:typeof value.id==='string'?value.id.slice(0,100):null,
