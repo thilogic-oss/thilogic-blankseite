@@ -3,7 +3,15 @@
 Buildless HTML/ES modules, hosted by the existing GitHub Pages site.
 Entry: `/fps-shooter/`; editor: `/fps-shooter/klassen-editor/`.
 
-Workbench revision 5 starts with a two-slot loadout overview: Hauptwaffe and
+Visual revision 6 uses an original dark/orange tactical HUD inspired by the
+Black Ops 3 Gunsmith/Create-a-Class menus: condensed uppercase headings,
+steel-blue translucent panels, square equipment tiles and orange selection
+states. No Call of Duty logos, game screenshots, interface art or fonts are
+bundled. Existing SVG category icons and weapon game-art assets are reused;
+neutral preview illumination changes no model material or geometry.
+`tactical.css` is scoped to the editor. The site landing pages are unchanged.
+
+Workbench revision 6 starts with a two-slot loadout overview: Hauptwaffe and
 Sekundärwaffe. Each whole card opens the existing class/weapon/attachment menu
 for that slot; Zur Ausrüstung returns to the overview. No weapon-class
 restrictions were requested, so both slots may use any of the existing models.
@@ -11,7 +19,7 @@ Defaults are M4 / P17. Each slot stores its own attachments independently.
 The overview uses existing weapon thumbnails and defers the 3D model load until
 a slot is opened. New/reloaded/saved-class selections start at the overview.
 
-Workbench revision 5: weapon classes are selected across the top. The left
+Workbench revision 6: weapon classes are selected across the top. The left
 sidebar only lists members of the selected class (currently one existing model
 per class). Editing uses a fixed camera: mouse orbit, pan, wheel zoom, keyboard
 camera controls and side switching are locked. The explicit `3D ansehen` button

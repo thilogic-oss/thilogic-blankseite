@@ -26,8 +26,8 @@ export class WeaponPreview {
     const environment=new RoomEnvironment();const pmrem=new THREE.PMREMGenerator(this.renderer);
     this.environment=pmrem.fromScene(environment,.04);this.scene.environment=this.environment.texture;
     environment.dispose();pmrem.dispose();
-    this.scene.add(new THREE.HemisphereLight(0xe4e9e0,0x354230,1.8));
-    const key=new THREE.DirectionalLight(0xfff0d7,3);key.position.set(1,2,2);this.scene.add(key);
+    this.scene.add(new THREE.HemisphereLight(0xe5ebef,0x2b3642,1.8));
+    const key=new THREE.DirectionalLight(0xffeddf,3);key.position.set(1,2,2);this.scene.add(key);
     const fill=new THREE.DirectionalLight(0xd0dfef,2);fill.position.set(-1,1,-1.5);this.scene.add(fill);
     this.controls=new OrbitControls(this.camera,this.renderer.domElement);
     this.controls.enableDamping=false;this.controls.addEventListener('change',()=>this.draw());
