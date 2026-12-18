@@ -3,26 +3,28 @@
 Buildless HTML/ES modules, hosted by the existing GitHub Pages site.
 Entry: `/fps-shooter/`; editor: `/fps-shooter/klassen-editor/`.
 
-Revision 11 gives each weapon exactly three shared upgrade places. A free
-place opens all class-compatible categories inline; an occupied place can be
-replaced (including changing category) or removed. Visier uses the same budget
-as grip/foregrip/stock/magazine/barrel and pistol Trigger. Standard parts cost
-zero places. The limit is per weapon, not shared between primary/secondary.
-The central pure proposal gate rejects a fourth upgrade before mutation and
-preserves the original state; swapping at the cap or removing is allowed.
-Actual variant availability remains separate: only existing M4 RDO-01 is an
-additional usable asset; planned variants remain disabled. Fixture-only logic
-checks cover three/four-upgrade cases, not fabricated runtime attachments.
-No persistence schema or model asset changes; existing class IDs/optics stay.
+Revision 12 uses a separate optic cell plus three non-optic attachment cells
+per normal weapon; pistols have one optic plus two attachment cells and are
+secondary-only. Headings are simply Visier / Aufsätze. Empty square cells
+contain one centered plus without counters, cell labels or explanatory text.
+Only compatible non-optic categories open from general attachment cells;
+optics can never consume or replace a general cell. Standard parts use none.
+The pure proposal gate enforces each class limit before mutation; replacing
+at the limit and removal remain available. Only the actual M4 RDO-01 is an
+extra asset today; other variants remain visibly unavailable, never invented.
+Full-cap proof uses isolated fixture strings with the production pure gate.
 
-Revision 10 starts with five compact numbered classes. Hover/focus changes
-a read-only equipment summary; only activation opens the enlarged editor.
-Hover/navigation never writes storage and initializes no 3D renderer.
-The editor retains direct inline weapon/attachment choices, one large preview,
-the original green/gold theme, and explicit free inspection only.
+The large right-hand 3D preview rotates immediately without an opt-in. Mouse
+or touch drag and focused arrow keys rotate; wheel or +/- zoom. Fit and side
+switch are directly available. The RDO sight temporarily locks orbit and
+restores the previous freely rotatable camera on exit. No auto-rotation.
 
-Weapon fields are square; the adjacent attachment grid uses three columns and
-one row of three shared square cells, approximately half the weapon height (gap excluded).
+The five-class entry stays read-only and initializes no renderer until class
+activation. Primary sits above secondary; weapon and attachment choices open
+inline beside one shared renderer, retaining the green/gold theme. Attachment
+cells remain square at approximately half weapon height, with Visier separate
+from the two-column attachment grid beside it.
+
 Primärausrüstung / Taktikausrüstung follow below as unavailable placeholders
 for grenade / shock grenade. Extras are omitted. On narrow phones the small
 cells use their icons with full accessible names; opening them shows labels.
@@ -62,8 +64,10 @@ It is a visual editor; game hit detection and hand animations are separate work.
 Named two-weapon classes use `thilogic.fps.loadouts.v2`; drafts use
 `thilogic.fps.loadout-draft.v2`. Old `thilogic.fps.classes.v1` /
 `thilogic.fps.draft.v1` data is read as a migration fallback and left untouched.
-Legacy weapon/attachments become the primary slot and P17 initializes the
-secondary slot. Names, IDs and RDO selections survive. No accounts, server-side
+Legacy non-pistol weapon/attachments become primary and P17 initializes
+secondary. An old primary pistol moves to secondary; a legal existing
+secondary becomes primary, otherwise M4 supplies the legal primary default.
+Original saved records are not rewritten during loading. Names, IDs and RDO selections survive. No accounts, server-side
 saves or analytics.
 Changing weapons resets incompatible attachments. Loaded storage is validated.
 

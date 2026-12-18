@@ -206,11 +206,14 @@
 
 .loadout-attachment.attachment-empty{border-style:dashed;background:#1f281e;color:#a6b29a}
 .loadout-attachment.attachment-empty:hover{border-style:solid;background:#303a29}
-.attachment-budget{grid-column:1/-1;margin:4px 0 0;color:var(--muted);font-size:12px;line-height:1.6}
-.attachment-budget strong{display:block;color:#d0c096;font-size:13px;font-weight:600}.attachment-budget span{display:block;margin-top:3px}
+.attachment-slot-group{display:flex;flex-direction:column;gap:8px;min-width:0}
+.attachment-slot-group h4{margin:0;font-size:14px;line-height:1.4;font-weight:500;color:var(--muted)}
+.optic-slot-group{grid-column:span 1}.upgrade-slot-group{grid-column:span 2}
+.upgrade-slot-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.attachment-slot-group .loadout-attachment{width:100%;padding:0;gap:0;align-items:center;justify-content:center}
+.attachment-slot-group .loadout-attachment svg{width:24px;height:24px}
 .attachment-category-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .attachment-category-options .loadout-choice-option{min-height:90px;padding:10px}
 .attachment-picker-tools{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 12px}
 .attachment-picker-tools [data-remove-attachment]{color:#e0bb8f}
-.summary-attachment-budget{font-size:13px;line-height:1.5;margin:0 0 12px;color:#d0c096}
 @media(max-width:600px){.attachment-category-options{grid-template-columns:repeat(2,minmax(0,1fr))}}

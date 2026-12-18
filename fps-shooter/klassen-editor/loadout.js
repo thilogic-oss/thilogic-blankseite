@@ -1,4 +1,4 @@
-import {validLoadout,defaults} from './data.js?v=11';
+import {validLoadout,defaults,weaponAllowedInSlot} from './data.js?v=12';
 
 export const weaponSlots=[
   {id:'primary',name:'Hauptwaffe',defaultWeapon:'m4'},
@@ -18,10 +18,14 @@ export function validClass(value){
   if(!value||typeof value!=='object')return null;
   const legacy=validLoadout(value);
   if(!legacy&&!(value.version===2&&value.weapons&&typeof value.weapons==='object'))return null;
+  let primary=selection(legacy||value.weapons.primary,'m4'),secondary=selection(legacy?null:value.weapons.secondary,'p17');
+  if(!weaponAllowedInSlot(primary.weapon,'primary')){
+    const pistol=primary;primary=weaponAllowedInSlot(secondary.weapon,'primary')?secondary:selection(null,'m4');secondary=pistol;
+  }
   return {
     version:2,
     id:typeof value.id==='string'?value.id.slice(0,100):null,
     name:typeof value.name==='string'?value.name.slice(0,40):'Meine Klasse',
-    weapons:{primary:selection(legacy||value.weapons.primary,'m4'),secondary:selection(legacy?null:value.weapons.secondary,'p17')}
+    weapons:{primary,secondary}
   };
 }
