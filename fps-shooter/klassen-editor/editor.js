@@ -1,9 +1,10 @@
-import {weapons,weaponClasses,classForWeapon,slots,defaults,validLoadout,slotIcon} from './data.js?v=2';
-import {WeaponPreview} from './preview.js?v=2';
+import {weapons,weaponClasses,classForWeapon,slots,slotsForWeapon,defaults,validLoadout,slotIcon} from './data.js?v=3';
+import {WeaponPreview} from './preview.js?v=3';
 
 const $=id=>document.getElementById(id);
 const STORE='thilogic.fps.classes.v1',DRAFT='thilogic.fps.draft.v1';
 let saved=[],activeSlot='optic',preview=null,toastTimer,modelReady=false;
+let inspectionActive=false,aimingActive=false;
 const mountElements=new Map(),connectorElements=new Map();let connectorPending=false;
 let loadout={id:null,name:'Meine Klasse 01',weapon:'m4',attachments:defaults()};
 try{
@@ -65,9 +66,14 @@ function buildMounts(){
  }
 }
 function renderMounts(){
- const weapon=currentWeapon();
+ const weapon=currentWeapon(),visibleSlots=slotsForWeapon(weapon.id),visibleIds=new Set(visibleSlots.map(s=>s.id));
+ if(!visibleIds.has(activeSlot))activeSlot='optic';
  for(const slot of slots){
-  const {card,select}=mountElements.get(slot.id);select.replaceChildren();
+  const {card,select}=mountElements.get(slot.id),line=connectorElements.get(slot.id);
+  if(!visibleIds.has(slot.id)){card.remove();line.remove();select.disabled=true;line.style.display='none';continue;}
+  if(!card.isConnected)$('equipment-list').append(card);
+  if(!line.isConnected)$('mount-connectors').append(line);
+  select.replaceChildren();
   for(const entry of optionsFor(slot)){const option=document.createElement('option');option.value=entry.id;option.textContent=entry.label;option.disabled=!!entry.disabled;select.append(option);}
   select.value=loadout.attachments[slot.id];select.disabled=weapon.standard[slot.id]==='Nicht vorgesehen';select.title=select.selectedOptions[0]?.textContent||slot.name;
   card.classList.toggle('mount-unavailable',select.disabled);card.classList.toggle('mount-equipped',loadout.attachments[slot.id]!=='standard');
@@ -86,7 +92,9 @@ function updateConnectors(){
  $('mount-connectors').setAttribute('viewBox',`0 0 ${stage.clientWidth} ${stage.clientHeight}`);
  const targets=modelReady?preview?.projectMounts()||{}:{};
  for(const [id,line] of connectorElements){
-  const target=targets[id],card=mountElements.get(id).card,r=card.getBoundingClientRect();
+  const target=targets[id],card=mountElements.get(id).card;
+  if(!card.isConnected){line.style.display='none';continue;}
+  const r=card.getBoundingClientRect();
   line.classList.toggle('mount-line-active',id===activeSlot);line.setAttribute('marker-end',id===activeSlot?'url(#mount-arrow-active)':'url(#mount-arrow)');
   if(!target?.inFrame||mountElements.get(id).select.disabled){line.style.display='none';continue;}
   const tx=target.x+host.left-rect.left,ty=target.y+host.top-rect.top,cx=r.left-rect.left+r.width/2,cy=r.top-rect.top+r.height/2,dx=tx-cx,dy=ty-cy;
@@ -99,8 +107,25 @@ function updateConnectors(){
 }
 function updateCaption(){
  const w=currentWeapon();$('weapon-title').textContent=w.name;$('weapon-category').textContent=w.category.toLocaleUpperCase('de-DE');
+ document.querySelector('.preview-panel').classList.toggle('pistol-class',classForWeapon(w.id).id==='pistol');
  $('weapon-config').textContent=loadout.attachments.optic==='rdo01'?'RDO-01 · ohne Kimme und Korn':'Standardausstattung';$('aim-view').hidden=!(w.id==='m4'&&loadout.attachments.optic==='rdo01');
  $('model-poster').src=w.image;$('model-poster').alt=`${w.name}-Spielmodell`;
+}
+function updateViewUi(){
+ const panel=document.querySelector('.preview-panel');panel.classList.toggle('inspecting',inspectionActive);panel.classList.toggle('aiming',aimingActive);
+ $('inspect-view').textContent=inspectionActive?'Zurück zum Bearbeiten':'3D ansehen';$('inspect-view').setAttribute('aria-pressed',String(inspectionActive));$('inspect-view').disabled=!modelReady;
+ for(const id of ['reset-view','flip-view']){$(id).hidden=!inspectionActive;$(id).disabled=!inspectionActive||!modelReady;}
+ $('aim-view').textContent=aimingActive?'Zurück zum Bearbeiten':'Rotpunktblick';$('aim-view').setAttribute('aria-pressed',String(aimingActive));$('aim-view').disabled=!modelReady;
+ $('view-hint').textContent=inspectionActive?'Ziehen zum Drehen · Mausrad zum Zoomen · Esc zum Bearbeiten':aimingActive?'Rotpunkt als Zielreferenz · Esc zum Bearbeiten':'Editieransicht · Aufsätze direkt über die Dropdowns wählen';
+ $('canvas-host').setAttribute('aria-label',inspectionActive?'Freie 3D-Ansicht. Ziehen dreht, Mausrad zoomt. Escape kehrt zum Bearbeiten zurück.':aimingActive?'Rotpunktansicht. Escape kehrt zum Bearbeiten zurück.':'Feste Editieransicht. Zum Drehen bitte 3D ansehen wählen.');
+ queueConnectors();
+}
+function renderCatalog(){
+ const group=classForWeapon(loadout.weapon),visibleSlots=slotsForWeapon(loadout.weapon);$('catalog-list').replaceChildren();$('catalog-scope').textContent=`${group.name} · ${visibleSlots.length} Kategorien`;
+ for(const s of visibleSlots){
+  const el=document.createElement('article');el.className='catalog-card';el.innerHTML=slotIcon(s.id);
+  const h=document.createElement('h3');h.textContent=s.name;const p=document.createElement('p');p.textContent=s.description;const status=document.createElement('span');status.textContent=s.id==='optic'?'RDO-01 für M4 vorhanden':s.planned+' · in Vorbereitung';el.append(h,p,status);$('catalog-list').append(el);
+ }
 }
 function refreshSaved(){
  const select=$('saved-classes');select.replaceChildren();const first=document.createElement('option');first.value='';first.textContent=`Klasse laden (${saved.length})`;select.append(first);
@@ -108,12 +133,12 @@ function refreshSaved(){
  select.value=saved.some(r=>r.id===loadout.id)?loadout.id:'';
 }
 function renderAll(){
- $('class-name').value=loadout.name;renderClasses();renderWeapons();renderMounts();updateCaption();refreshSaved();$('save-class').disabled=!loadout.name.trim();
+ $('class-name').value=loadout.name;renderClasses();renderWeapons();renderMounts();updateCaption();renderCatalog();refreshSaved();$('save-class').disabled=!loadout.name.trim();
 }
 function beginLoad(){modelReady=false;$('model-poster').hidden=false;$('model-loading').hidden=false;preview?.load(currentWeapon(),loadout.attachments);}
 function selectWeapon(id){
  if(id===loadout.weapon)return;
- const hadOptic=loadout.attachments.optic==='rdo01';loadout.weapon=id;loadout.attachments=defaults();renderAll();dirty();beginLoad();
+ const hadOptic=loadout.attachments.optic==='rdo01';loadout.weapon=id;loadout.attachments=defaults(id);renderAll();dirty();beginLoad();
  if(hadOptic&&id!=='m4')toast('Waffe gewechselt. Das Standardvisier ist aktiv.');
 }
 $('class-name').addEventListener('input',e=>{loadout.name=e.target.value;dirty();});
@@ -130,21 +155,20 @@ $('saved-classes').addEventListener('change',e=>{
  $('save-state').textContent='Gespeicherte Klasse geladen';toast('Klasse geladen.');
 });
 $('new-class').addEventListener('click',()=>{loadout={id:null,name:`Meine Klasse ${String(saved.length+1).padStart(2,'0')}`,weapon:'m4',attachments:defaults()};activeSlot='optic';renderAll();dirty();beginLoad();});
-$('reset-view').addEventListener('click',()=>preview?.fit());$('flip-view').addEventListener('click',()=>preview?.flip());$('aim-view').addEventListener('click',()=>{preview?.toggleAim();$('canvas-host').focus({preventScroll:true});});
-for(const s of slots){
- const el=document.createElement('article');el.className='catalog-card';el.innerHTML=slotIcon(s.id);
- const h=document.createElement('h3');h.textContent=s.name;const p=document.createElement('p');p.textContent=s.description;const status=document.createElement('span');status.textContent=s.id==='optic'?'RDO-01 für M4 vorhanden':s.planned+' · in Vorbereitung';el.append(h,p,status);$('catalog-list').append(el);
-}
+$('inspect-view').addEventListener('click',()=>{preview?.setInspecting(!preview.inspecting);$('canvas-host').focus({preventScroll:true});});
+$('reset-view').addEventListener('click',()=>{if(preview?.inspecting)preview.fit();});$('flip-view').addEventListener('click',()=>preview?.flip());$('aim-view').addEventListener('click',()=>{preview?.toggleAim();$('canvas-host').focus({preventScroll:true});});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape'||$('catalog-dialog').open)return;if(preview?.aiming){e.preventDefault();preview.toggleAim();}else if(preview?.inspecting){e.preventDefault();preview.setInspecting(false);}});
 $('open-catalog').addEventListener('click',()=>$('catalog-dialog').showModal());$('close-catalog').addEventListener('click',()=>$('catalog-dialog').close());
 $('catalog-dialog').addEventListener('click',e=>{if(e.target===$('catalog-dialog')){const b=e.target.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)e.target.close();}});
 buildMounts();renderAll();
 try{
  preview=new WeaponPreview($('canvas-host'),{
-  onLoading:name=>{modelReady=false;$('model-loading').textContent=`${name} wird in 3D geladen …`;$('model-loading').hidden=false;$('model-poster').hidden=false;queueConnectors();},
-  onReady:()=>{modelReady=true;$('model-loading').hidden=true;$('model-poster').hidden=true;queueConnectors();},
-  onError:message=>{modelReady=false;$('model-loading').textContent=message;$('model-loading').hidden=false;$('model-poster').hidden=false;queueConnectors();},
+  onLoading:name=>{modelReady=false;$('model-loading').textContent=`${name} wird in 3D geladen …`;$('model-loading').hidden=false;$('model-poster').hidden=false;updateViewUi();},
+  onReady:()=>{modelReady=true;$('model-loading').hidden=true;$('model-poster').hidden=true;updateViewUi();},
+  onError:message=>{modelReady=false;$('model-loading').textContent=message;$('model-loading').hidden=false;$('model-poster').hidden=false;updateViewUi();},
   onFrame:queueConnectors,
-  onAimChange:enabled=>{$('aim-view').textContent=enabled?'Freie Ansicht':'Rotpunktblick';$('aim-view').setAttribute('aria-pressed',String(enabled));$('view-hint').textContent=enabled?'Rotpunkt als Zielreferenz · Esc zur freien Ansicht':'Ziehen zum Drehen · Mausrad zum Zoomen';document.querySelector('.preview-panel').classList.toggle('aiming',enabled);queueConnectors();}
+  onAimChange:enabled=>{aimingActive=enabled;updateViewUi();},
+  onInspectChange:enabled=>{inspectionActive=enabled;updateViewUi();}
  });beginLoad();
 }catch{$('model-loading').textContent='3D ist in diesem Browser nicht verfügbar. Du kannst deine Klasse weiterhin zusammenstellen.';}
-Object.defineProperty(window,'fpsEditor',{value:Object.freeze({snapshot(){return {loadout:JSON.parse(JSON.stringify(loadout)),activeSlot,activeClass:classForWeapon(loadout.weapon).id,visibleWeaponIds:[...document.querySelectorAll('[data-weapon]')].map(e=>e.dataset.weapon),connectors:[...connectorElements].map(([id,line])=>({id,visible:line.style.display!=='none',node:line.dataset.node,end:[Number(line.dataset.endX),Number(line.dataset.endY)]})),savedCount:saved.length,modelReady,preview:preview?.snapshot()??null};}})});
+Object.defineProperty(window,'fpsEditor',{value:Object.freeze({snapshot(){return {loadout:JSON.parse(JSON.stringify(loadout)),activeSlot,activeClass:classForWeapon(loadout.weapon).id,visibleWeaponIds:[...document.querySelectorAll('[data-weapon]')].map(e=>e.dataset.weapon),visibleSlots:slotsForWeapon(loadout.weapon).map(s=>s.id),connectors:[...connectorElements].filter(([,line])=>line.isConnected).map(([id,line])=>({id,visible:line.style.display!=='none',node:line.dataset.node,end:[Number(line.dataset.endX),Number(line.dataset.endY)]})),savedCount:saved.length,modelReady,preview:preview?.snapshot()??null};}})});

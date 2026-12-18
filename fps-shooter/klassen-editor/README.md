@@ -3,13 +3,19 @@
 Buildless HTML/ES modules, hosted by the existing GitHub Pages site.
 Entry: `/fps-shooter/`; editor: `/fps-shooter/klassen-editor/`.
 
-Workbench revision 2: weapon classes are selected across the top. The left
+Workbench revision 3: weapon classes are selected across the top. The left
 sidebar only lists members of the selected class (currently one existing model
-per class). Six native attachment dropdowns surround the larger 3D viewport.
-SVG callout arrows use projected real model-part bounds or exported anchors,
-and follow camera orbit, zoom and side changes. Unsupported pistol stock and
-foregrip categories are disabled and have no misleading arrows. The aiming
-inspection hides callouts until returning to the workbench.
+per class). Editing uses a fixed camera: mouse orbit, pan, wheel zoom, keyboard
+camera controls and side switching are locked. The explicit `3D ansehen` button
+opens free inspection and hides callouts/dropdowns. Returning restores the
+fixed edit pose; Escape also returns to editing. Resizing re-frames safely.
+
+Trigger replaces the previous stock equipment category. The physical stock on
+the base model remains unchanged. Pistol-class members have no foregrip field
+in the HUD, dropdown DOM, overview or current loadout. This policy is based on
+class membership and applies to future pistol models. Other classes have six
+categories; pistols have five. Existing saved names/IDs/weapons/RDO selections
+survive normalization; retired stock fields become standard Trigger.
 
 `weaponClasses` in data.js defines the class membership independently of saved
 loadouts. The previous browser storage schema/keys remain compatible. The
@@ -17,8 +23,8 @@ renderer projects cached source-part anchors only when a view changes; it has
 no permanent animation loop. `workbench.css` is scoped to the editor so the
 FPS Shooter landing page keeps its existing appearance.
 
-Five existing game-art weapons: M4, MP5, P17, Kar and DoubleField. Six equipment
-categories: optic, grip/frame, foregrip, stock, ammunition and barrel.
+Five existing game-art weapons: M4, MP5, P17, Kar and DoubleField. Equipment
+categories: optic, grip/frame, foregrip (except pistols), Trigger, ammunition and barrel.
 Only M4/RDO-01 is currently an additional selectable attachment. Other variants
 are explicitly planned and cannot be equipped. No fabricated gameplay stats.
 
