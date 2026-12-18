@@ -3,21 +3,25 @@
 Buildless HTML/ES modules, hosted by the existing GitHub Pages site.
 Entry: `/fps-shooter/`; editor: `/fps-shooter/klassen-editor/`.
 
-Revision 9 removes the separate weapon workbench and all surrounding-arrow
-dropdowns. The original green/gold loadout page is the sole editing surface.
-Clicking a weapon card expands a class-filtered weapon list beneath that row.
-Clicking a small attachment tile expands its actual options in the same row;
-selection applies immediately and stays in that list. No route/page change,
-modal editor or canvas reparenting occurs. Escape or Schließen collapses it.
+Revision 10 starts with five compact numbered classes. Hover/focus changes
+a read-only equipment summary; only activation opens the enlarged editor.
+Hover/navigation never writes storage and initializes no 3D renderer.
+The editor retains direct inline weapon/attachment choices, one large preview,
+the original green/gold theme, and explicit free inspection only.
 
-Each option is bound to the explicit primary/secondary owner, current weapon
-and field; hovering/focusing the other weapon only changes the preview. Only
-available actual variants can be applied (M4 RDO-01; other variants are marked
-in preparation and disabled). Trigger is pistol-only, and Magazin retains the
-existing ammo key. Both saved weapon selections and storage schema 2 persist.
-One shared 3D renderer remains on the right, with a fixed camera until the
-explicit 3D ansehen button. The separate red-dot view and iron replacement stay.
-No model geometry/material/texture or game logic is modified.
+Weapon fields are square; the adjacent attachment grid uses three columns and
+two rows of square cells, approximately half the weapon height (gap excluded).
+Primärausrüstung / Taktikausrüstung follow below as unavailable placeholders
+for grenade / shock grenade. Extras are omitted. On narrow phones the small
+cells use their icons with full accessible names; opening them shows labels.
+
+The five independent class drafts use thilogic.fps.class-bank.v1. Existing
+v2 saved records/drafts and legacy v1 records migrate without deletion. The
+first five fit the bank; all saved records remain available as templates in
+the editor. A template copies configuration into the current slot while
+retaining that slot's ID, protecting the source and other classes.
+Save still writes the named v2 record; Standard resets only the current draft.
+Inline choices are bound to class index, primary/secondary, weapon and field.
 
 Trigger is exclusive to the pistol class, replacing stock there. Pistol-class
 members have neither stock nor foregrip in the compact grid, inline options or
