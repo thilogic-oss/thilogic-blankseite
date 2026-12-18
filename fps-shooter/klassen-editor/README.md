@@ -3,34 +3,24 @@
 Buildless HTML/ES modules, hosted by the existing GitHub Pages site.
 Entry: `/fps-shooter/`; editor: `/fps-shooter/klassen-editor/`.
 
-Revision 8 follows the user's supplied BO3 layout reference while retaining
-the original green/gold palette, fonts and rounded panels. A compact left
-column stacks primary and secondary weapon cards with class-aware attachment
-buttons beside each. Reserved equipment fields follow below. One shared 3D
-renderer occupies the large right panel and moves into the existing weapon
-editor when a card/tile is opened. Preview/focus switches do not alter either
-saved weapon. The explicit preview button also works on touch devices.
-Overview framing is larger and has no callout arrows; editing still keeps
-its fixed camera and arrows, with explicit free inspection only.
-Magazin retains its existing ammo storage key; persistent class schema stays 2.
+Revision 9 removes the separate weapon workbench and all surrounding-arrow
+dropdowns. The original green/gold loadout page is the sole editing surface.
+Clicking a weapon card expands a class-filtered weapon list beneath that row.
+Clicking a small attachment tile expands its actual options in the same row;
+selection applies immediately and stays in that list. No route/page change,
+modal editor or canvas reparenting occurs. Escape or Schließen collapses it.
 
-Workbench revision 8 starts with a two-slot loadout overview: Hauptwaffe and
-Sekundärwaffe. Each whole card opens the existing class/weapon/attachment menu
-for that slot; Zur Ausrüstung returns to the overview. No weapon-class
-restrictions were requested, so both slots may use any of the existing models.
-Defaults are M4 / P17. Each slot stores its own attachments independently.
-The overview uses existing weapon thumbnails and shows the selected weapon in
-one shared 3D preview. New/reloaded/saved-class selections start at the overview.
-
-Workbench revision 8: weapon classes are selected across the top. The left
-sidebar only lists members of the selected class (currently one existing model
-per class). Editing uses a fixed camera: mouse orbit, pan, wheel zoom, keyboard
-camera controls and side switching are locked. The explicit `3D ansehen` button
-opens free inspection and hides callouts/dropdowns. Returning restores the
-fixed edit pose; Escape also returns to editing. Resizing re-frames safely.
+Each option is bound to the explicit primary/secondary owner, current weapon
+and field; hovering/focusing the other weapon only changes the preview. Only
+available actual variants can be applied (M4 RDO-01; other variants are marked
+in preparation and disabled). Trigger is pistol-only, and Magazin retains the
+existing ammo key. Both saved weapon selections and storage schema 2 persist.
+One shared 3D renderer remains on the right, with a fixed camera until the
+explicit 3D ansehen button. The separate red-dot view and iron replacement stay.
+No model geometry/material/texture or game logic is modified.
 
 Trigger is exclusive to the pistol class, replacing stock there. Pistol-class
-members have neither stock nor foregrip in the HUD, dropdown DOM, overview or
+members have neither stock nor foregrip in the compact grid, inline options or
 current loadout. All other classes keep stock and foregrip and have no Trigger
 upgrade field. This policy uses class membership and applies to future models.
 Other classes have six categories; pistols have five. Existing saved names,
@@ -39,7 +29,7 @@ Base-model geometry is unchanged.
 
 `weaponClasses` in data.js defines the class membership independently of saved
 loadouts. The class-category normalization remains compatible with legacy selections. The
-renderer projects cached source-part anchors only when a view changes; it has
+renderer redraws only when model, equipment or camera changes; it has
 no permanent animation loop. `workbench.css` is scoped to the editor so the
 FPS Shooter landing page keeps its existing appearance.
 
