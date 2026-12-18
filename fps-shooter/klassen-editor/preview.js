@@ -6,11 +6,11 @@ import {RoomEnvironment} from './assets/vendor/RoomEnvironment.js';
 // Refer to actual part groups or exported mount anchors. Fractions select a
 // position within the part's existing world bounds; no weapon geometry moves.
 const mountRules={
-  m4:{optic:['PART_RearSight'],grip:['PART_Grip',[.24,.28,.5]],foregrip:['PART_Handguard'],trigger:['PART_Grip','local',[0,-.020,-.021]],ammo:['PART_Magazine'],barrel:['SLOT_Suppressor','origin']},
-  mp5:{optic:['PART_RearSight'],grip:['PART_Grip',[.20,.25,.5]],foregrip:['PART_Handguard'],trigger:['PART_Grip','local',[0,-.0205,-.03325]],ammo:['PART_Magazine'],barrel:['SLOT_Suppressor','origin']},
+  m4:{optic:['PART_RearSight'],grip:['PART_Grip',[.24,.28,.5]],foregrip:['PART_Handguard'],stock:['ATT_Stock'],ammo:['PART_Magazine'],barrel:['SLOT_Suppressor','origin']},
+  mp5:{optic:['PART_RearSight'],grip:['PART_Grip',[.20,.25,.5]],foregrip:['PART_Handguard'],stock:['ATT_Stock'],ammo:['PART_Magazine'],barrel:['SLOT_Suppressor','origin']},
   p17:{optic:['RearSight'],grip:['Grip panel | right'],trigger:['Trigger | rounded tapered cosmetic shoe'],ammo:['Magazine',[.5,.13,.5]],barrel:['Socket_Muzzle_Variant','origin']},
-  kar:{optic:['PART_RearSight'],grip:['PART_Stock',[.29,.62,.5]],foregrip:['PART_UpperWood'],trigger:['PART_Bottom','local',[0,-.013,.080]],ammo:['PART_Bottom','origin'],barrel:['PART_Barrel',[.8,.5,.5]]},
-  double:{optic:['PART_Sight'],grip:['PART_Stock',[.86,.72,.5]],foregrip:['PART_Foreend'],trigger:['PART_Triggers','local',[0,.002,.007]],ammo:['PART_Receiver'],barrel:['PART_Barrels',[.75,.5,.5]]}
+  kar:{optic:['PART_RearSight'],grip:['PART_Stock',[.29,.62,.5]],foregrip:['PART_UpperWood'],stock:['PART_Stock',[.10,.45,.5]],ammo:['PART_Bottom','origin'],barrel:['PART_Barrel',[.8,.5,.5]]},
+  double:{optic:['PART_Sight'],grip:['PART_Stock',[.86,.72,.5]],foregrip:['PART_Foreend'],stock:['PART_Stock',[.3,.5,.5]],ammo:['PART_Receiver'],barrel:['PART_Barrels',[.75,.5,.5]]}
 };
 
 export class WeaponPreview {

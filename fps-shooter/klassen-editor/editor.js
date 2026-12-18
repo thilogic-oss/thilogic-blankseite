@@ -1,5 +1,5 @@
-import {weapons,weaponClasses,classForWeapon,slots,slotsForWeapon,defaults,validLoadout,slotIcon} from './data.js?v=3';
-import {WeaponPreview} from './preview.js?v=3';
+import {weapons,weaponClasses,classForWeapon,slots,slotsForWeapon,defaults,validLoadout,slotIcon} from './data.js?v=4';
+import {WeaponPreview} from './preview.js?v=4';
 
 const $=id=>document.getElementById(id);
 const STORE='thilogic.fps.classes.v1',DRAFT='thilogic.fps.draft.v1';
