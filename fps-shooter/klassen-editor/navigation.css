@@ -14,7 +14,8 @@ body.workbench-page,body.landing{padding-bottom:76px}
 .class-preview-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));column-gap:7px;row-gap:6px;border:1px solid #46533e;border-radius:3px;padding:10px;margin-bottom:12px;background:#20291e}
 .class-preview-row>h3{grid-column:1/span 2;grid-row:1;margin:0;font:400 19px/23px var(--game-ui-font);text-transform:uppercase;letter-spacing:.3px}
 .preview-weapon-tile{grid-column:1/span 2;grid-row:2;position:relative;overflow:hidden;isolation:isolate;aspect-ratio:1;border:1px solid #53614c;border-radius:2px;background:#20291e}
-.preview-weapon-tile>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:48% 47%;transform:scaleX(-1) scale(1.09) rotate(-6deg);z-index:-1}
+.preview-weapon-tile>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 47%;transform:scaleX(-1) scale(1.4) rotate(-6deg);z-index:-1}
+.preview-weapon-tile[data-weapon=p17]>img{object-position:50% 43%;transform:scaleX(-1) scale(1.95) rotate(-5deg)}
 .preview-weapon-tile .weapon-slot-details{position:absolute;left:0;right:0;bottom:0;display:block;width:auto;border:0;padding:19px 8px 7px;background:linear-gradient(transparent,#121b14e8);line-height:1}
 .preview-weapon-tile .weapon-slot-details strong{display:block;font:600 17px/1 var(--game-ui-font);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .preview-attachment-groups{grid-column:3/span 3;grid-row:1/span 2;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;align-content:start}

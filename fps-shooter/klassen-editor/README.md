@@ -153,3 +153,8 @@ preferences still skip motion. The existing poster carries the animation; 3D
 initialization/model synchronization runs after the transition so it cannot interrupt
 the first entry swipe. A Back action during motion discards the queued preview.
 Navigation, autosave and model assets are unchanged.
+
+R20 thumbnail framing: square weapon tiles in class preview and editing now show
+more of each weapon. P17 has its own wider framing so the slide and grip fit;
+weapon-list thumbnails show the full long-weapon silhouette. Labels, square tile
+sizes, left-facing direction and the interactive 3D camera are unchanged.

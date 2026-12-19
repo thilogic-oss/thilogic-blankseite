@@ -42,8 +42,8 @@
 .editing-class .loadout-choice-option small{font-size:14px}
 .editing-class .loadout-choice-weapons{grid-template-columns:repeat(3,minmax(0,1fr))}
 .loadout-choice-weapon{position:relative;display:block;aspect-ratio:1;overflow:hidden;padding:0;border-radius:2px;isolation:isolate}
-.loadout-equipment-column .weapon-slot-card>img,.loadout-choice-weapon>img,.class-summary-art>img{position:absolute;inset:0;display:block;width:100%;height:100%;min-height:0;padding:0;margin:0;object-fit:cover;object-position:48% 47%;transform:scaleX(-1) scale(1.09) rotate(-6deg);filter:none;z-index:-1}
-.loadout-equipment-column .weapon-slot-card[data-weapon=p17]>img,.loadout-choice-weapon[data-weapon=p17]>img,.class-summary-art[data-weapon=p17]>img{object-position:54% 46%;transform:scaleX(-1) scale(1.03) rotate(-5deg)}
+.loadout-equipment-column .weapon-slot-card>img,.loadout-choice-weapon>img,.class-summary-art>img{position:absolute;inset:0;display:block;width:100%;height:100%;min-height:0;padding:0;margin:0;object-fit:contain;object-position:50% 47%;transform:scaleX(-1) scale(1.4) rotate(-6deg);filter:none;z-index:-1}
+.loadout-equipment-column .weapon-slot-card[data-weapon=p17]>img,.loadout-choice-weapon[data-weapon=p17]>img,.class-summary-art[data-weapon=p17]>img{object-position:50% 43%;transform:scaleX(-1) scale(1.95) rotate(-5deg)}
 .loadout-equipment-column .weapon-slot-card .weapon-slot-details,.weapon-choice-caption,.class-summary-weapon-name{position:absolute;left:0;right:0;bottom:0;display:block;width:auto;border:0;background:linear-gradient(transparent,#121b14e8);padding:19px 8px 7px;margin:0;line-height:1}
 .loadout-equipment-column .weapon-slot-card .weapon-slot-details strong,.weapon-choice-caption strong,.class-summary-weapon-name strong{display:block;font:600 17px/1 var(--game-ui-font);letter-spacing:.45px;text-transform:uppercase;overflow-wrap:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .weapon-level{position:absolute;top:6px;right:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:29px;padding:3px 4px;background:var(--gold);color:#182015;line-height:1;z-index:1}
@@ -78,7 +78,7 @@
 .class-summary-weapon{display:block;padding:10px}
 .class-summary-weapon h3{font-size:19px;line-height:1.1;font-weight:400;letter-spacing:.5px;text-transform:uppercase;margin-bottom:8px}
 .class-summary-art{position:relative;isolation:isolate;overflow:hidden;aspect-ratio:1.75;border-radius:2px;background:#1f281e}
-.class-summary-art>img{transform:scaleX(-1) scale(1.08);object-position:49% 45%}
+.class-summary-art>img{transform:scaleX(-1) scale(1.05);object-position:50% 47%}
 .class-summary-fields:empty{display:none}
 .class-summary-fields{margin-top:8px;font-size:16px}
 .class-summary-field{font-size:16px}
