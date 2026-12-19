@@ -1,0 +1,48 @@
+body.workbench-page,body.landing{padding-bottom:76px}
+.back-navigation{position:fixed;left:max(18px,env(safe-area-inset-left));bottom:max(15px,env(safe-area-inset-bottom));z-index:90;display:block;margin:0;padding:0}
+.back-navigation .button{display:inline-flex;min-width:100px;min-height:44px;background:#1c261eef;border:1px solid #889575;color:var(--text);padding:9px 18px;font:400 20px/1 "Barlow Condensed","Arial Narrow",sans-serif;border-radius:3px;box-shadow:0 4px 18px #0005;text-decoration:none}
+.back-navigation .button:hover{background:#34402c;border-color:var(--gold)}
+.editing-class #class-management .class-actions{grid-template-columns:1fr}
+.editing-class #class-management .class-actions select{grid-column:1;grid-row:auto}
+.editing-class #class-management #new-class{grid-column:1;grid-row:auto}
+.class-summary{overflow:visible}
+.class-summary-heading{margin-bottom:14px}
+.class-preview-layout{display:grid;grid-template-columns:minmax(330px,420px) minmax(0,1fr);gap:18px;align-items:stretch;view-transition-name:class-workspace}
+#loadout-overview .loadout-layout{view-transition-name:class-workspace}
+.class-list{view-transition-name:class-selector}
+.class-preview-equipment{min-width:0}
+.class-preview-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));column-gap:7px;row-gap:6px;border:1px solid #46533e;border-radius:3px;padding:10px;margin-bottom:12px;background:#20291e}
+.class-preview-row>h3{grid-column:1/span 2;grid-row:1;margin:0;font:400 19px/23px var(--game-ui-font);text-transform:uppercase;letter-spacing:.3px}
+.preview-weapon-tile{grid-column:1/span 2;grid-row:2;position:relative;overflow:hidden;isolation:isolate;aspect-ratio:1;border:1px solid #53614c;border-radius:2px;background:#20291e}
+.preview-weapon-tile>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:48% 47%;transform:scaleX(-1) scale(1.09) rotate(-6deg);z-index:-1}
+.preview-weapon-tile .weapon-slot-details{position:absolute;left:0;right:0;bottom:0;display:block;width:auto;border:0;padding:19px 8px 7px;background:linear-gradient(transparent,#121b14e8);line-height:1}
+.preview-weapon-tile .weapon-slot-details strong{display:block;font:600 17px/1 var(--game-ui-font);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.preview-attachment-groups{grid-column:3/span 3;grid-row:1/span 2;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;align-content:start}
+.preview-slot-group{display:flex;flex-direction:column;gap:6px;min-width:0}
+.preview-slot-group h4,.preview-future-slot h4{font:400 18px/23px var(--game-ui-font);text-transform:uppercase;letter-spacing:.4px;margin:0;color:var(--muted)}
+.preview-general-slots{grid-column:span 2}
+.preview-slot-cells{display:grid;gap:7px;grid-template-columns:1fr}
+.preview-general-slots .preview-slot-cells{grid-template-columns:repeat(2,minmax(0,1fr))}
+.preview-slot{display:grid;place-items:center;aspect-ratio:1;border:1px dashed #4c5a43;border-radius:2px;background:#1f281e;color:#a6b29a}
+.preview-slot svg{width:24px;height:24px}
+.preview-slot.equipped{border-style:solid;border-color:var(--gold);background:#353c27;color:var(--gold)}
+.preview-equipment{display:grid;grid-template-columns:100px 100px;gap:7px}
+.preview-equipment>h3{grid-column:1/-1;font:400 18px/1.2 var(--game-ui-font);text-transform:uppercase;letter-spacing:.4px;margin:0}
+.preview-future-slot{min-width:0}
+.preview-future-slot .preview-slot{margin-top:5px;opacity:.65}
+.class-preview-hero{position:relative;min-width:0;min-height:460px;overflow:hidden;background:radial-gradient(ellipse at 50% 50%,#354030,#1e271d);border:1px solid #405039;border-radius:4px;display:flex;align-items:center}
+.class-preview-hero h3{position:absolute;left:17px;top:15px;margin:0;font:400 34px/1 var(--game-ui-font)}
+.class-preview-hero img{display:block;width:100%;height:auto;transform:scaleX(-1);object-fit:contain}
+::view-transition-group(class-workspace){animation-duration:340ms;animation-timing-function:cubic-bezier(.22,.7,.25,1)}
+::view-transition-old(class-workspace){animation:160ms ease-out both workspace-fade-out}
+::view-transition-new(class-workspace){animation:260ms ease-out both workspace-fade-in}
+::view-transition-old(class-selector){animation:300ms ease-in both classes-slide-out}
+::view-transition-new(class-selector){animation:320ms ease-out both classes-slide-in}
+@keyframes workspace-fade-out{to{opacity:0}}
+@keyframes workspace-fade-in{from{opacity:0}}
+@keyframes classes-slide-out{to{transform:translateX(-70px);opacity:0}}
+@keyframes classes-slide-in{from{transform:translateX(-70px);opacity:0}}
+@media(max-width:1250px){.class-preview-layout{grid-template-columns:minmax(320px,390px) minmax(0,1fr);gap:12px}.class-preview-hero{min-height:420px}}
+@media(max-width:1050px){.class-preview-layout{grid-template-columns:minmax(0,1fr)}.class-preview-hero{min-height:200px;max-height:300px}.class-preview-hero img{max-height:260px;object-fit:contain}}
+@media(max-width:600px){.back-navigation{left:max(12px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom))}.back-navigation .button{min-width:94px;font-size:19px}.class-selection-layout{grid-template-columns:85px minmax(0,1fr);gap:8px}.class-summary{padding:9px}.class-preview-row{padding:6px;column-gap:4px;row-gap:4px}.class-preview-row>h3{font-size:15px;line-height:20px}.preview-slot-group h4{font-size:13px;letter-spacing:0;line-height:20px}.preview-slot-group{gap:4px}.preview-attachment-groups,.preview-slot-cells{gap:4px}.preview-slot svg{width:16px;height:16px}.preview-weapon-tile .weapon-slot-details{padding:9px 3px 4px}.preview-weapon-tile .weapon-slot-details strong{font-size:13px}.preview-weapon-tile .weapon-level{display:none}.preview-equipment{grid-template-columns:65px 65px;gap:5px}.preview-equipment>h3,.preview-future-slot h4{font-size:15px}.class-preview-hero{min-height:160px}.class-preview-hero h3{font-size:23px;left:10px;top:9px}.class-summary-heading h2{font-size:23px}}
+@media(prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation-duration:0s!important}}

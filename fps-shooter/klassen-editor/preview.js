@@ -141,6 +141,7 @@ export class WeaponPreview {
     this.camera.near=Math.max(.0005,radius/300);this.camera.far=Math.max(20,distance*100);this.camera.updateProjectionMatrix();
     this.controls.minDistance=Math.max(.008,radius*.08);this.controls.maxDistance=Math.max(10,distance*10);this.applyInteractionLock();this.controls.update();this.draw();
   }
+  resetView(){this.side=DEFAULT_SIDE;this.fit();}
   flip(){if(!this.overviewMode&&!this.inspecting)return;this.side*=-1;this.fit();}
   toggleAim(){
     if(this.aiming){this.exitAim();this.draw();return;}

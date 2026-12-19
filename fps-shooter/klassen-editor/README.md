@@ -3,6 +3,20 @@
 Buildless HTML/ES modules, hosted by the existing GitHub Pages site.
 Entry: `/fps-shooter/`; editor: `/fps-shooter/klassen-editor/`.
 
+Revision 18 uses one fixed bottom-left Zurück action: selector -> class,
+class -> five-class list, list -> FPS page -> site start. Weapon selection
+commits and immediately returns to its class. Name, weapon and attachment
+edits autosave to the existing archive/bank/draft keys; no Save button remains.
+Existing class IDs stay stable. Partial storage writes are rolled back where
+possible; failed storage keeps the current edit and reports the failure.
+The right-hand class summary now shows both weapons, separate optics, actual
+attachment slots and equipment placeholders before selection. Class activation
+and return animate the shared workspace horizontally via native view
+transitions, with a WAAPI fallback and reduced-motion handling. Class hover is
+read-only. Orientation resets to barrel-left at view/navigation entry and Fit;
+free orbit/side inspection remains available inside a view. Public baseline
+confirmed that old explicit side switching had survived same-weapon menu entry.
+
 UI copy policy: use factual names, categories, availability, state and necessary
 controls only. Do not add slogans, motivational text or promotional weapon
 flavor unless requested. This applies to FPS landing and preview/editor UI;

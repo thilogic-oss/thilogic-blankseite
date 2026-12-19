@@ -1,11 +1,12 @@
 import {weapons,weaponClasses,classForWeapon,slotsForWeapon,defaults,slotIcon,attachmentLimit,weaponAllowedInSlot,equippedAttachments,planAttachmentChange} from './data.js?v=17';
 import {weaponSlots,CLASS_STORE as STORE,CLASS_DRAFT as DRAFT,LEGACY_STORE,LEGACY_DRAFT,newClass,validClass} from './loadout.js?v=17';
 import {CLASS_BANK_STORE,CLASS_COUNT,createClassBank} from './class-bank.js?v=17';
-import {WeaponPreview} from './preview.js?v=17';
+import {WeaponPreview} from './preview.js?v=18';
 const $=id=>document.getElementById(id);
 let classLoadout=newClass(),activeWeaponSlot='primary',saved=[],picker=null;
 let classBank=[],screen='classes',previewClassIndex=0,editingClassIndex=0,initialDraft=null;
 let preview=null,toastTimer,modelReady=false,previewFailed=false;
+let navigationTransition=null,transitionPhase='none',pendingBack=false;
 try{
  const records=JSON.parse(localStorage.getItem(STORE)??localStorage.getItem(LEGACY_STORE)??'[]');
  if(Array.isArray(records))saved=records.map(validClass).filter(Boolean);
@@ -43,35 +44,59 @@ function renderClassList(){
   list.append(button);
  }
 }
-function previewClass(index){
+function previewClass(index,internal=false){
+ if(navigationTransition&&!internal)return;
  if(screen!=='classes'||index<0||index>=CLASS_COUNT)return;
  previewClassIndex=index;classLoadout=classBank[index];activeWeaponSlot='primary';
  for(const button of $('class-list').querySelectorAll('button'))button.setAttribute('aria-pressed',String(Number(button.dataset.classIndex)===index));
  const summary=$('class-summary');summary.replaceChildren();
  const heading=element('div','class-summary-heading'),titles=element('div');
  titles.append(element('h2',null,classLoadout.name||'Klasse '+(index+1)));
- const edit=element('button','button primary','Bearbeiten');edit.type='button';edit.id='edit-preview-class';edit.addEventListener('click',()=>enterClass(index));heading.append(titles,edit);summary.append(heading);
- const equipment=element('div','class-summary-weapons');
+ heading.append(titles);summary.append(heading);
+ const layout=element('div','class-preview-layout'),equipment=element('div','class-preview-equipment');
+ const plus='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>';
  for(const slot of weaponSlots){
-  const selected=classLoadout.weapons[slot.id],w=weapons.find(w=>w.id===selected.weapon),card=element('article','class-summary-weapon');
-  card.dataset.summaryWeaponSlot=slot.id;card.append(element('h3',null,slot.id==='primary'?'Primär':'Sekundär'));
-  const art=element('div','class-summary-art');art.setAttribute('aria-label',w.name+' – Level 1');weaponArtwork(art,w,'class-summary-weapon-name');card.append(art);
-  const fields=element('div','class-summary-fields');
-  const upgrades=equippedAttachments(w.id,selected.attachments);if(selected.attachments.optic!=='standard')upgrades.unshift('optic');
-  for(const field of slotsForWeapon(w.id).filter(s=>upgrades.includes(s.id))){
-   const tag=element('span','class-summary-field');tag.dataset.summaryField=field.id;tag.innerHTML=slotIcon(field.id);tag.append(element('span',null,selected.attachments[field.id]==='rdo01'?'RDO-01':w.standard[field.id]));fields.append(tag);
+  const selected=classLoadout.weapons[slot.id],w=weapons.find(w=>w.id===selected.weapon),row=element('article','class-preview-row');row.dataset.summaryWeaponSlot=slot.id;
+  row.append(element('h3',null,slot.id==='primary'?'Primär':'Sekundär'));
+  const art=element('div','preview-weapon-tile');art.setAttribute('role','img');art.setAttribute('aria-label',w.name);weaponArtwork(art,w);row.append(art);
+  const groups=element('div','preview-attachment-groups'),extras=equippedAttachments(w.id,selected.attachments);
+  for(const [label,fields] of [['Visier',['optic']],['Aufsätze',Array.from({length:attachmentLimit(w.id)},(_,i)=>extras[i]||null)]]){
+   const group=element('div','preview-slot-group');group.classList.toggle('preview-general-slots',label==='Aufsätze');group.append(element('h4',null,label));const cells=element('div','preview-slot-cells');
+   for(const field of fields){const filled=field&&selected.attachments[field]!=='standard',cell=element('span','preview-slot');cell.classList.toggle('equipped',!!filled);cell.dataset.summaryField=field||'empty';cell.setAttribute('role','img');cell.setAttribute('aria-label',filled?(selected.attachments[field]==='rdo01'?'RDO-01':field):'Leer');cell.innerHTML=filled?slotIcon(field):plus;cells.append(cell);}
+   group.append(cells);groups.append(group);
   }
-  card.append(fields);equipment.append(card);
+  row.append(groups);equipment.append(row);
  }
- summary.append(equipment);
+ const future=element('div','preview-equipment'),headingEquipment=element('h3',null,'Ausrüstung');future.append(headingEquipment);
+ for(const label of ['Primär','Taktik']){const slot=element('div','preview-future-slot');slot.append(element('h4',null,label));const cell=element('span','preview-slot');cell.setAttribute('aria-label','Später verfügbar');cell.innerHTML=plus;slot.append(cell);future.append(slot);}equipment.append(future);
+ const primary=weapons.find(w=>w.id===classLoadout.weapons.primary.weapon),hero=element('div','class-preview-hero'),heroTitle=element('h3',null,primary.name),image=element('img');image.src=primary.image;image.width=934;image.height=366;image.alt=primary.name;hero.append(heroTitle,image);
+ layout.append(equipment,hero);summary.append(layout);
 }
-function showClassChooser(focus=false){
+function changeScreen(update,direction){
+ if(navigationTransition)return;
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ if(reduced){update();return;}
+ document.documentElement.dataset.screenDirection=direction;
+ if(document.startViewTransition){
+  transitionPhase='capture';const transition=document.startViewTransition(update);navigationTransition=transition;
+  transition.ready.then(()=>{if(navigationTransition===transition)transitionPhase='running';}).catch(()=>{});
+  transition.finished.catch(()=>{}).finally(()=>{if(navigationTransition===transition){navigationTransition=null;transitionPhase='none';delete document.documentElement.dataset.screenDirection;}});
+ }else{
+  update();const surface=screen==='classes'?document.querySelector('.class-preview-layout'):document.querySelector('#loadout-overview .loadout-layout');
+  const animation=surface?.animate([{transform:'translateX('+(direction==='forward'?70:-70)+'px)',opacity:.5},{transform:'translateX(0)',opacity:1}],{duration:320,easing:'cubic-bezier(.22,.7,.25,1)'});
+  if(animation){navigationTransition=animation;transitionPhase='running';animation.finished.catch(()=>{}).finally(()=>{if(navigationTransition===animation){navigationTransition=null;transitionPhase='none';delete document.documentElement.dataset.screenDirection;}});}else delete document.documentElement.dataset.screenDirection;
+ }
+}
+function showClassChooser(focus=false){if(screen==='classes')showClassChooserNow(focus);else changeScreen(()=>showClassChooserNow(focus),'back');}
+
+function showClassChooserNow(focus=false){
  leaveFreeView();screen='classes';document.body.classList.remove('editing-class');picker=null;previewClassIndex=editingClassIndex;classLoadout=classBank[previewClassIndex];activeWeaponSlot='primary';
  syncPickerLayout();
  $('loadout-overview').hidden=true;$('class-management').hidden=true;$('class-chooser').hidden=false;$('editor-location').textContent='Klassen';document.querySelector('.skip-link').href='#class-chooser';
- renderClassList();previewClass(previewClassIndex);if(focus)$('class-list').querySelector('[data-class-index="'+previewClassIndex+'"]').focus({preventScroll:true});
+ renderClassList();previewClass(previewClassIndex,true);if(focus)$('class-list').querySelector('[data-class-index="'+previewClassIndex+'"]').focus({preventScroll:true});
 }
-function enterClass(index){
+function enterClass(index){if(index<0||index>=CLASS_COUNT||screen!=='classes')return;changeScreen(()=>enterClassNow(index),'forward');}
+function enterClassNow(index){
  if(index<0||index>=CLASS_COUNT)return;
  leaveFreeView();editingClassIndex=index;previewClassIndex=index;classLoadout=classBank[index];activeWeaponSlot='primary';picker=null;screen='edit';document.body.classList.add('editing-class');
  $('class-chooser').hidden=true;$('loadout-overview').hidden=false;$('class-management').hidden=false;document.querySelector('.skip-link').href='#loadout-overview';
@@ -81,12 +106,22 @@ function enterClass(index){
 }
 function toast(message){clearTimeout(toastTimer);$('toast').textContent=message;$('toast').hidden=false;toastTimer=setTimeout(()=>$('toast').hidden=true,3500);}
 function persistClassBank(){
- classBank[editingClassIndex]=classLoadout;
- try{localStorage.setItem(CLASS_BANK_STORE,JSON.stringify({version:1,classes:classBank}));localStorage.setItem(DRAFT,JSON.stringify(classLoadout));}catch{}
+ classLoadout.id=classLoadout.id||crypto.randomUUID();
+ const copy=validClass({...classLoadout,name:classLoadout.name.trim()||'Klasse '+(editingClassIndex+1)}),next=saved.filter(r=>r.id!==copy.id);next.push(copy);
+ const bank=[...classBank];bank[editingClassIndex]=copy;
+ const writes=[[STORE,JSON.stringify(next)],[CLASS_BANK_STORE,JSON.stringify({version:1,classes:bank})],[DRAFT,JSON.stringify(copy)]],previous=new Map(),written=[];
+ try{
+  for(const [key] of writes)previous.set(key,localStorage.getItem(key));
+  for(const [key,value] of writes){localStorage.setItem(key,value);written.push(key);}
+  classLoadout=copy;classBank=bank;saved=next;$('save-state').textContent='Gespeichert';refreshSaved();return true;
+ }catch{
+  for(const key of written.reverse()){try{const old=previous.get(key);if(old===null)localStorage.removeItem(key);else localStorage.setItem(key,old);}catch{}}
+  classBank[editingClassIndex]=classLoadout;$('save-state').textContent='Speichern nicht verfügbar';return false;
+ }
 }
 function dirty(){
- if(screen!=='edit')return;
- $('save-state').textContent='Ungespeichert';$('save-class').disabled=!classLoadout.name.trim();updateEditingHeading();persistClassBank();
+ if(screen!=='edit')return false;
+ updateEditingHeading();return persistClassBank();
 }
 function optionsFor(weapon,field){
  const options=[{id:'standard',label:weapon.standard[field.id]}];
@@ -97,7 +132,7 @@ function optionsFor(weapon,field){
 function leaveFreeView(){if(preview?.aiming)preview.toggleAim();if(preview?.inspecting)preview.setInspecting(false);}
 function previewWeaponSlot(id){
  if(screen!=='edit'||id===activeWeaponSlot||!weaponSlots.some(s=>s.id===id))return;
- leaveFreeView();activeWeaponSlot=id;updateOverviewSelection();updateCaption();syncSelectedPreview();
+ leaveFreeView();activeWeaponSlot=id;updateOverviewSelection();updateCaption();syncSelectedPreview(true);
 }
 function updateOverviewSelection(){
  for(const row of document.querySelectorAll('[data-loadout-slot]'))row.classList.toggle('loadout-row-selected',row.dataset.loadoutSlot===activeWeaponSlot);
@@ -145,10 +180,10 @@ function openPicker(owner,kind,field=null,slotIndex=0,trigger='tile'){
  if(picker?.owner===owner&&picker.kind===kind&&picker.slotIndex===slotIndex){closePicker(true);return;}
  picker={classIndex:editingClassIndex,owner,kind,field,replaceField:field&&selection(owner).attachments[field]!=='standard'?field:null,slotIndex,trigger,weapon:selection(owner).weapon,group:classForWeapon(selection(owner).weapon).id};
  renderOverview();
- picker.previewWeapon=selection(owner).weapon;window.scrollTo(0,0);($('picker-options').querySelector('[aria-pressed=true]')||$('picker-options').querySelector('button'))?.focus({preventScroll:true});
+ picker.previewWeapon=selection(owner).weapon;updateCaption();syncSelectedPreview(true);window.scrollTo(0,0);($('picker-options').querySelector('[aria-pressed=true]')||$('picker-options').querySelector('button'))?.focus({preventScroll:true});
 }
 function closePicker(focus=false){
- const previous=picker;leaveFreeView();picker=null;renderOverview();updateCaption();syncSelectedPreview();
+ const previous=picker;leaveFreeView();picker=null;renderOverview();updateCaption();syncSelectedPreview(true);
  if(focus&&previous){const target=previous.kind==='weapon'?document.querySelector('[data-weapon-slot="'+previous.owner+'"]'):previous.trigger==='heading'?document.querySelector('[data-open-attachment-menu="'+(previous.slotIndex==='optic'?'optic':'general')+'"][data-slot-owner="'+previous.owner+'"]'):document.querySelector('[data-slot-owner="'+previous.owner+'"][data-attachment-slot="'+previous.slotIndex+'"]');target?.focus({preventScroll:true});if(previous.kind==='attachment')target?.scrollIntoView({block:'nearest'});}
 }
 function displaySelection(){
@@ -222,7 +257,7 @@ function renderPickerMenu(){
 }
 function changePickerClass(id){
  if(picker?.kind!=='weapon'||!classesForOwner(picker.owner).some(c=>c.id===id))return;
- picker.group=id;picker.previewWeapon=weaponClasses.find(g=>g.id===id).weapons.find(w=>weaponAllowedInSlot(w,picker.owner));renderChoices();updateCaption();syncSelectedPreview();$('picker-'+picker.owner+'-'+id)?.focus({preventScroll:true});
+ picker.group=id;picker.previewWeapon=weaponClasses.find(g=>g.id===id).weapons.find(w=>weaponAllowedInSlot(w,picker.owner));renderChoices();updateCaption();syncSelectedPreview(true);$('picker-'+picker.owner+'-'+id)?.focus({preventScroll:true});
 }
 function chooseAttachment(expectedClass,owner,expectedWeapon,expectedReplace,field,value){
  const selected=selection(owner),w=weaponFor(owner),info=slotsForWeapon(w.id).find(s=>s.id===field);
@@ -240,7 +275,7 @@ function removeAttachment(expectedClass,owner,expectedWeapon,field){
 function chooseWeapon(expectedClass,owner,id){
  if(screen!=='edit'||editingClassIndex!==expectedClass||picker?.classIndex!==expectedClass||picker.owner!==owner||picker.kind!=='weapon'||!weaponAllowedInSlot(id,owner)||!weaponClasses.find(c=>c.id===picker.group)?.weapons.includes(id))return;
  const selected=selection(owner);leaveFreeView();activeWeaponSlot=owner;if(selected.weapon!==id){selected.weapon=id;selected.attachments=defaults(id);dirty();}
- picker.weapon=id;picker.previewWeapon=id;renderOverview();updateCaption();syncSelectedPreview();$('picker-options').querySelector('[data-pick-weapon="'+id+'"]')?.focus({preventScroll:true});
+ picker.weapon=id;picker.previewWeapon=id;closePicker(true);
 }
 function updateCaption(){
  const w=currentWeapon();$('weapon-title').textContent=w.name;$('weapon-category').textContent=w.category.toLocaleUpperCase('de-DE');
@@ -253,9 +288,9 @@ function updateViewUi(){
  $('view-hint').textContent=aiming?'Rotpunkt als Zielreferenz · Esc zur 3D-Ansicht':'Ziehen zum Drehen · Mausrad zum Zoomen';
  $('canvas-host').setAttribute('aria-label',aiming?'Rotpunktblick. Mausrad zoomt. Escape kehrt zur drehbaren 3D-Ansicht zurück.':'Drehbare 3D-Ansicht. Ziehen oder Pfeiltasten drehen, Mausrad oder Plus und Minus zoomen.');
 }
-function syncSelectedPreview(){
+function syncSelectedPreview(resetOrientation=false){
  ensurePreview();preview?.setOverviewMode(true);const selected=displaySelection();
- if(preview?.weapon?.id===selected.weapon&&!previewFailed){if(JSON.stringify(preview.equipment)!==JSON.stringify(selected.attachments))preview.configure(selected.attachments);if(preview.model){modelReady=true;preview.fit();}updateViewUi();return;}
+ if(preview?.weapon?.id===selected.weapon&&!previewFailed){if(JSON.stringify(preview.equipment)!==JSON.stringify(selected.attachments))preview.configure(selected.attachments);if(preview.model){modelReady=true;if(resetOrientation)preview.resetView();else preview.fit();}updateViewUi();return;}
  modelReady=false;updateViewUi();$('model-poster').hidden=false;$('model-loading').hidden=false;preview?.load(currentWeapon(),selected.attachments);
 }
 function renderCatalog(){
@@ -265,14 +300,8 @@ function renderCatalog(){
 function refreshSaved(){
  const select=$('saved-classes');select.replaceChildren();const first=element('option',null,'Vorlagen ('+saved.length+')');first.value='';select.append(first);for(const record of saved){const option=element('option',null,record.name);option.value=record.id;select.append(option);}select.value='';
 }
-function renderAll(){updateEditingHeading();$('class-name').value=classLoadout.name;renderOverview();updateCaption();refreshSaved();$('save-class').disabled=!classLoadout.name.trim();syncSelectedPreview();}
+function renderAll(){updateEditingHeading();$('class-name').value=classLoadout.name;renderOverview();updateCaption();refreshSaved();syncSelectedPreview(true);}
 $('class-name').addEventListener('input',e=>{if(screen!=='edit')return;classLoadout.name=e.target.value;dirty();});
-$('save-class').addEventListener('click',()=>{
- if(screen!=='edit')return;const name=classLoadout.name.trim();if(!name){$('class-name').focus();return;}
- const copy=validClass({...classLoadout,name,id:classLoadout.id||crypto.randomUUID()}),next=saved.filter(r=>r.id!==copy.id);next.push(copy);
- try{localStorage.setItem(STORE,JSON.stringify(next));localStorage.setItem(DRAFT,JSON.stringify(copy));saved=next;classLoadout=copy;persistClassBank();renderOverview();refreshSaved();$('save-state').textContent='Gespeichert';toast('Gespeichert');}
- catch{toast('Speichern nicht verfügbar.');}
-});
 $('saved-classes').addEventListener('change',e=>{
  if(screen!=='edit')return;const selected=saved.find(r=>r.id===e.target.value);if(!selected)return;
  leaveFreeView();const targetId=classLoadout.id;classLoadout=validClass(selected);classLoadout.id=targetId;activeWeaponSlot='primary';picker=null;classBank[editingClassIndex]=classLoadout;renderAll();dirty();toast('Vorlage übernommen.');
@@ -280,11 +309,20 @@ $('saved-classes').addEventListener('change',e=>{
 $('new-class').addEventListener('click',()=>{
  if(screen!=='edit')return;leaveFreeView();const id=classLoadout.id;classLoadout=newClass('Klasse '+(editingClassIndex+1));classLoadout.id=id;classBank[editingClassIndex]=classLoadout;activeWeaponSlot='primary';picker=null;renderAll();dirty();
 });
-$('picker-back').addEventListener('click',()=>closePicker(true));
-$('back-to-classes').addEventListener('click',()=>showClassChooser(true));
-$('reset-view').addEventListener('click',()=>preview?.fit());$('flip-view').addEventListener('click',()=>preview?.flip());$('aim-view').addEventListener('click',()=>{preview?.toggleAim();$('canvas-host').focus({preventScroll:true});});
-document.addEventListener('keydown',e=>{if(e.defaultPrevented||e.key!=='Escape'||$('catalog-dialog').open)return;if(preview?.aiming){e.preventDefault();preview.toggleAim();}else if(preview?.inspecting){e.preventDefault();preview.setInspecting(false);}else if(picker){e.preventDefault();closePicker(true);}else if(screen==='edit'){e.preventDefault();showClassChooser(true);}});
-$('open-catalog').addEventListener('click',()=>$('catalog-dialog').showModal());$('close-catalog').addEventListener('click',()=>$('catalog-dialog').close());
+function navigateBack(){
+ if(navigationTransition){if(pendingBack)return;pendingBack=true;const active=navigationTransition;active.skipTransition?.();active.finish?.();Promise.resolve(active.finished).catch(()=>{}).then(()=>{if(navigationTransition===active){navigationTransition=null;transitionPhase='none';delete document.documentElement.dataset.screenDirection;}pendingBack=false;navigateBack();});return;}
+ if($('catalog-dialog').open){$('catalog-dialog').close();return;}
+ if(preview?.aiming){preview.toggleAim();return;}
+ if(picker){closePicker(true);return;}
+ if(screen==='edit'){if(!persistClassBank()){toast('Speichern nicht verfügbar.');return;}showClassChooser(true);return;}
+ window.location.assign('../');
+}
+$('back-button').addEventListener('click',navigateBack);
+$('reset-view').addEventListener('click',()=>preview?.resetView());$('flip-view').addEventListener('click',()=>preview?.flip());$('aim-view').addEventListener('click',()=>{preview?.toggleAim();$('canvas-host').focus({preventScroll:true});});
+ document.addEventListener('keydown',e=>{if(e.defaultPrevented||e.key!=='Escape')return;e.preventDefault();navigateBack();});
+$('open-catalog').addEventListener('click',()=>{const dialog=$('catalog-dialog');dialog.append($('back-navigation'));dialog.showModal();});
+$('catalog-dialog').addEventListener('close',()=>{document.body.append($('back-navigation'));$('open-catalog').focus({preventScroll:true});});
+$('catalog-dialog').addEventListener('cancel',e=>{e.preventDefault();navigateBack();});
 $('catalog-dialog').addEventListener('click',e=>{if(e.target===$('catalog-dialog')){const b=e.target.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)e.target.close();}});
 function ensurePreview(){
  if(preview)return;
@@ -296,4 +334,4 @@ function ensurePreview(){
  });}catch{$('model-loading').textContent='3D-Ansicht nicht verfügbar.';}
 }
 showClassChooser(false);
-Object.defineProperty(window,'fpsEditor',{value:Object.freeze({snapshot(){return {loadout:JSON.parse(JSON.stringify({id:classLoadout.id,name:classLoadout.name,...selection(activeWeaponSlot)})),classLoadout:JSON.parse(JSON.stringify(classLoadout)),pageView:screen==='classes'?'classes':picker?.kind||'overview',screen,previewClassIndex,editingClassIndex,classBank:JSON.parse(JSON.stringify(classBank)),activeWeaponSlot,activeSlot:picker?.field||'optic',picker:picker?{...picker}:null,activeClass:classForWeapon(currentWeapon().id).id,visibleWeaponIds:[...document.querySelectorAll('[data-pick-weapon]')].map(e=>e.dataset.pickWeapon),visibleSlots:slotsForWeapon(currentWeapon().id).map(s=>s.id),connectors:[],savedCount:saved.length,modelReady,preview:preview?.snapshot()??null};}})});
+Object.defineProperty(window,'fpsEditor',{value:Object.freeze({snapshot(){return {loadout:JSON.parse(JSON.stringify({id:classLoadout.id,name:classLoadout.name,...selection(activeWeaponSlot)})),classLoadout:JSON.parse(JSON.stringify(classLoadout)),transitionPhase,pageView:screen==='classes'?'classes':picker?.kind||'overview',screen,previewClassIndex,editingClassIndex,classBank:JSON.parse(JSON.stringify(classBank)),activeWeaponSlot,activeSlot:picker?.field||'optic',picker:picker?{...picker}:null,activeClass:classForWeapon(currentWeapon().id).id,visibleWeaponIds:[...document.querySelectorAll('[data-pick-weapon]')].map(e=>e.dataset.pickWeapon),visibleSlots:slotsForWeapon(currentWeapon().id).map(s=>s.id),connectors:[],savedCount:saved.length,modelReady,preview:preview?.snapshot()??null};}})});
