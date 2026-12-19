@@ -3,6 +3,10 @@
 Buildless HTML/ES modules, hosted by the existing GitHub Pages site.
 Entry: `/fps-shooter/`; editor: `/fps-shooter/klassen-editor/`.
 
+Revision 15 disables OrbitControls panning for the weapon preview. Right-drag,
+modifier-drag and two-finger translation cannot move its orbit center. Mouse/
+one-finger rotation, wheel/pinch zoom and the sight view remain available.
+
 Revision 14 compacts the visual workbench: clipped close-up weapon thumbnails
 fill square tiles, with a small weapon name and a Level 1 badge. Level is a
 presentation baseline only; no XP, unlock rules or fabricated saved progress.

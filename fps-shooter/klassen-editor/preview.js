@@ -30,6 +30,7 @@ export class WeaponPreview {
     const key=new THREE.DirectionalLight(0xfff0d7,3);key.position.set(1,2,2);this.scene.add(key);
     const fill=new THREE.DirectionalLight(0xd0dfef,2);fill.position.set(-1,1,-1.5);this.scene.add(fill);
     this.controls=new OrbitControls(this.camera,this.renderer.domElement);
+    this.controls.enablePan=false;
     this.controls.enableDamping=false;this.controls.addEventListener('change',()=>this.draw());
     this.applyInteractionLock();
     host.addEventListener('wheel',e=>{if(!this.aiming)return;e.preventDefault();const units=e.deltaMode===1?16:e.deltaMode===2?host.clientHeight:1;this.camera.fov=THREE.MathUtils.clamp(this.camera.fov*Math.exp(e.deltaY*units*.0012),16,50);this.camera.updateProjectionMatrix();this.draw();},{passive:false});
