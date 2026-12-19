@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#141615"><meta name="description" content="Stelle Hauptwaffe und Sekundärwaffe zusammen und bearbeite ihre Aufsätze direkt am 3D-Modell."><title>Klassen Editor · FPS Shooter · Thilogic</title><link rel="icon" href="data:,"><link rel="stylesheet" href="editor.css"><link rel="stylesheet" href="workbench.css?v=12"><link rel="stylesheet" href="compact.css?v=14"><script type="importmap">{"imports":{"three":"./assets/vendor/three.module.js"}}</script></head>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#141615"><meta name="description" content="Stelle Hauptwaffe und Sekundärwaffe zusammen und bearbeite ihre Aufsätze direkt am 3D-Modell."><title>Klassen Editor · FPS Shooter · Thilogic</title><link rel="icon" href="data:,"><link rel="stylesheet" href="editor.css"><link rel="stylesheet" href="workbench.css?v=12"><link rel="stylesheet" href="compact.css?v=14"><link rel="stylesheet" href="picker.css?v=16"><script type="importmap">{"imports":{"three":"./assets/vendor/three.module.js"}}</script></head>
 <body class="workbench-page"><a class="skip-link" href="#class-chooser">Zur Klassenwahl</a>
 <header class="topbar"><a class="brand" href="../../">Thilogic<span>.</span></a><nav aria-label="Hauptnavigation"><a href="../">FPS Shooter</a><a href="./" aria-current="page">Klassen Editor</a></nav><span class="brand-label">GAME WORKSHOP</span></header>
 <main class="editor-main">
@@ -11,8 +11,9 @@
 <div id="model-loading" role="status">3D-Modell wird geladen …</div></div>
 <div class="workbench-status"><span id="view-hint">Ziehen zum Drehen · Mausrad zum Zoomen</span><span id="weapon-config">Standardausstattung</span></div>
 </section></div></div></section>
+<section id="picker-workbench" class="picker-workbench" hidden aria-labelledby="picker-title"><div class="picker-menu-heading"><button id="picker-back" class="button secondary" type="button">Zurück</button><h2 id="picker-title" tabindex="-1">Aufsätze</h2><span class="picker-level" aria-label="Waffenlevel 1">LEVEL <strong>1</strong></span></div><nav id="picker-class-tabs" class="picker-class-tabs" role="tablist" aria-label="Waffenklassen" hidden></nav><div class="picker-layout"><aside id="picker-options" aria-label="Auswahl"></aside><div id="picker-preview-host"><div class="picker-detail" aria-live="polite"><h3 id="picker-item-title">Aufsätze</h3><p id="picker-item-status" hidden></p></div></div></div></section>
 </main>
 <dialog id="catalog-dialog" aria-labelledby="catalog-title"><div class="dialog-heading"><div><p class="eyebrow" id="catalog-scope">AUFSATZKATEGORIEN</p><h2 id="catalog-title">Aufsatzübersicht</h2></div><button class="icon-button" id="close-catalog" type="button" aria-label="Aufsatzübersicht schließen">Schließen</button></div><div id="catalog-list" class="catalog-list"></div></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 <noscript><p class="noscript">Der Klassen Editor benötigt JavaScript.</p></noscript>
-<script type="module" src="editor.js?v=15"></script></body></html>
+<script type="module" src="editor.js?v=16"></script></body></html>

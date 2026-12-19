@@ -3,6 +3,19 @@
 Buildless HTML/ES modules, hosted by the existing GitHub Pages site.
 Entry: `/fps-shooter/`; editor: `/fps-shooter/klassen-editor/`.
 
+Revision 16 opens dedicated in-page selectors from attachment/optic cells and
+weapon cards. Attachment choices are a flat square grid with one existing
+3D preview on the right; heading buttons open the same selector. Weapon
+selection uses class tabs above a left-hand weapon list and the same large
+preview. Hover/focus previews a candidate without editing the class; clicking
+commits through the existing guarded selection path. Back/Escape restores the
+class overview and trigger focus. No URL/route switch or extra WebGL renderer.
+Only actual catalog weapons and available attachment assets can be equipped.
+Planned attachment entries are inspectable, marked Später and cannot mutate
+loadout state. No fabricated level gates, stats or attachment models added.
+Primary/secondary rules, separate sight and 3/2 general limits, persistence,
+condensed green/gold style, rotation/zoom and pan lock remain in force.
+
 Revision 15 disables OrbitControls panning for the weapon preview. Right-drag,
 modifier-drag and two-finger translation cannot move its orbit center. Mouse/
 one-finger rotation, wheel/pinch zoom and the sight view remain available.
@@ -58,10 +71,10 @@ first five fit the bank; all saved records remain available as templates in
 the editor. A template copies configuration into the current slot while
 retaining that slot's ID, protecting the source and other classes.
 Save still writes the named v2 record; Standard resets only the current draft.
-Inline choices are bound to class index, primary/secondary, weapon and field.
+Selector choices are bound to class index, primary/secondary, weapon and field.
 
 Trigger is exclusive to the pistol class, replacing stock there. Pistol-class
-members have neither stock nor foregrip in the compact grid, inline options or
+members have neither stock nor foregrip in the compact grid, selection options or
 current loadout. All other classes keep stock and foregrip and have no Trigger
 upgrade field. This policy uses class membership and applies to future models.
 Other classes have six categories; pistols have five. Existing saved names,
