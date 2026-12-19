@@ -73,6 +73,11 @@ export class WeaponPreview {
     }
   }
   resize(){const w=Math.max(this.host.clientWidth,1),h=Math.max(this.host.clientHeight,1);this.renderer.setSize(w,h);this.camera.aspect=w/h;this.camera.updateProjectionMatrix();if(this.model&&!this.aiming)this.fit();else this.draw();}
+  clear(){
+    this.setInspecting(false);this.exitAim();++this.request;
+    if(this.model){this.scene.remove(this.model);this.disposeModel(this.model);}
+    this.model=null;this.weapon=null;this.equipment=null;this.optic=null;this.reticle=null;this.mountPoints={};this.draw();
+  }
   async load(weapon,equipment){
     this.setInspecting(false);this.exitAim();
     this.weapon=weapon;this.equipment={...equipment};this.mountPoints={};const ticket=++this.request;

@@ -1,5 +1,24 @@
 # Thilogic · FPS Shooter · Klassen Editor
 
+R21 adds the existing SG-01 R11 game-art model under Primary equipment. The
+square Primary cell opens the existing inline picker with Ohne / Splittergranate,
+using the same shared rotatable 3D renderer. Selection returns to the class and
+autosaves independently in all five class slots, archive records and drafts.
+Hover/focus previews are read-only; Back/Escape restores the equipped item and
+focus. Empty preview invalidates pending model loads. New equipment fields are
+normalized without changing the existing storage keys or rewriting old records
+on initial load. Defaults and old records have no equipment; unknown IDs and
+unsupported tactical entries normalize to empty. Weapon/optic/attachment rules,
+left-facing weapons, pan lock, class swipe and tactical placeholder remain.
+
+The copied sg01.glb is byte-identical to the sealed R11 model. Its three actual
+component groups, meshes, PBR materials and textures are preserved. The new
+transparent thumbnail is a display render from the existing Blender source;
+no canonical source file was saved or modified. GRANATE_PROVENANCE.json records
+closed-package verification and hashes. No throw/activation animation, gameplay
+stats or weapon-class membership were added for the grenade.
+
+
 Buildless HTML/ES modules, hosted by the existing GitHub Pages site.
 Entry: `/fps-shooter/`; editor: `/fps-shooter/klassen-editor/`.
 
@@ -90,8 +109,8 @@ inline beside one shared renderer, retaining the green/gold theme. Attachment
 cells remain square at approximately half weapon height, with Visier separate
 from the two-column attachment grid beside it.
 
-Primärausrüstung / Taktikausrüstung follow below as unavailable placeholders
-for grenade / shock grenade. Extras are omitted. On narrow phones the small
+Primärausrüstung below the weapons offers Ohne / Splittergranate (SG-01 R11).
+Taktikausrüstung remains an unavailable placeholder. Extras are omitted. On narrow phones the small
 cells use their icons with full accessible names; opening them shows labels.
 
 The five independent class drafts use thilogic.fps.class-bank.v1. Existing

@@ -1,4 +1,4 @@
-import {newClass,validClass} from './loadout.js?v=17';
+import {newClass,validClass} from './loadout.js?v=21';
 export const CLASS_BANK_STORE='thilogic.fps.class-bank.v1';
 export const CLASS_COUNT=5;
 export function createClassBank(value,saved=[],draft=null){

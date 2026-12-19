@@ -1,0 +1,27 @@
+{
+  "id": "sg01",
+  "name": "Splittergranate",
+  "kind": "Primary equipment game-art preview",
+  "revision": "R11",
+  "license": "LicenseRef-User-Commissioned",
+  "sourcePackageManifestSHA256": "51c13e64062d6adf51e0ecfd39feea36027b17a96becb92036d64a1413a09e2f",
+  "sourceModelSHA256": "55b0af74687422d24a38e8b439ba4b467342bb0f0ade94c301e39d775767cb0c",
+  "webModelSHA256": "55b0af74687422d24a38e8b439ba4b467342bb0f0ade94c301e39d775767cb0c",
+  "webModelBytes": 7384816,
+  "geometryMaterialsTexturesAndComponentsByteIdentical": true,
+  "componentGroups": [
+    "SG01_Body",
+    "SG01_Lever",
+    "SG01_Ring"
+  ],
+  "thumbnail": {
+    "path": "sg01.webp",
+    "sha256": "0d1d18340ec715c63e236f7c6d1fa066b8efd4f8b22a09b42a132fb7461fd131",
+    "renderSourceBlendSHA256": "736e9da99324909e30b489dbedf8f62d8fee8fe57ef669e3cb9c5ede58d70ee7",
+    "renderPNG_SHA256": "fe0c042e97dab9d78c088fb2deabd622883cf30791b57b627ebde3b2a1a20e06",
+    "method": "600px transparent render of unchanged R11 Blender source; display WebP encoding; no source save"
+  },
+  "packageChecks": "All 58 manifest payload hashes, package archive SHA and ZIP CRC verified before admission",
+  "gameDevCLI": "Unavailable; local closed-manifest and archive verification recorded in Workbench_R21/review",
+  "gameplayOrAnimationImplemented": false
+}

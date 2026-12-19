@@ -6,7 +6,7 @@ Static source for https://thilogic.de/. The existing Tools entry is preserved.
 - Klassen Editor: `/fps-shooter/klassen-editor/`
 
 The editor includes five existing 3D weapon classes, six equipment categories,
-the selectable M4/RDO-01 prototype, and browser-local named loadouts.
+the selectable M4/RDO-01 prototype, SG-01 primary equipment, and browser-local named loadouts.
 See `fps-shooter/klassen-editor/README.md` for source/asset and storage details.
 
 All site files are served directly through GitHub Pages; no build or external

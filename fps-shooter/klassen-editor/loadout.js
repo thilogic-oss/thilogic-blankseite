@@ -1,4 +1,5 @@
 import {validLoadout,defaults,weaponAllowedInSlot} from './data.js?v=17';
+import {validEquipment} from './equipment.js?v=21';
 
 export const weaponSlots=[
   {id:'primary',name:'Hauptwaffe',defaultWeapon:'m4'},
@@ -12,7 +13,7 @@ const selection=(value,fallback)=>{
   return {weapon:valid.weapon,attachments:valid.attachments};
 };
 export function newClass(name='Klasse 1'){
-  return {version:2,id:null,name,weapons:Object.fromEntries(weaponSlots.map(s=>[s.id,selection(null,s.defaultWeapon)]))};
+  return {version:2,id:null,name,weapons:Object.fromEntries(weaponSlots.map(s=>[s.id,selection(null,s.defaultWeapon)])),equipment:validEquipment(null)};
 }
 export function validClass(value){
   if(!value||typeof value!=='object')return null;
@@ -27,6 +28,6 @@ export function validClass(value){
     version:2,
     id:typeof value.id==='string'?value.id.slice(0,100):null,
     name:typeof value.name==='string'?value.name.slice(0,40):'Klasse',
-    weapons:{primary,secondary}
+    weapons:{primary,secondary},equipment:validEquipment(value.equipment)
   };
 }
