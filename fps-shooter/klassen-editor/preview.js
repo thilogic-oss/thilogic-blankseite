@@ -13,10 +13,12 @@ const mountRules={
   double:{optic:['PART_Sight'],grip:['PART_Stock',[.86,.72,.5]],foregrip:['PART_Foreend'],stock:['PART_Stock',[.3,.5,.5]],ammo:['PART_Receiver'],barrel:['PART_Barrels',[.75,.5,.5]]}
 };
 
+const DEFAULT_SIDE=-1;
+
 export class WeaponPreview {
   constructor(host,{onLoading,onReady,onError,onAimChange,onInspectChange,onFrame}) {
     this.host=host;this.events={onLoading,onReady,onError,onAimChange,onInspectChange,onFrame};this.mountPoints={};
-    this.request=0;this.model=null;this.weapon=null;this.equipment=null;this.aiming=false;this.inspecting=false;this.overviewMode=false;this.editPose=null;this.side=1;
+    this.request=0;this.model=null;this.weapon=null;this.equipment=null;this.aiming=false;this.inspecting=false;this.overviewMode=false;this.editPose=null;this.side=DEFAULT_SIDE;
     this.scene=new THREE.Scene();this.camera=new THREE.PerspectiveCamera(33,1,.001,100);
     this.renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
@@ -48,7 +50,7 @@ export class WeaponPreview {
       s.makeSafe();s.radius=THREE.MathUtils.clamp(s.radius,this.controls.minDistance,this.controls.maxDistance);
       this.camera.position.copy(this.controls.target).add(offset.setFromSpherical(s));this.controls.update();this.draw();
     });
-    this.renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();this.events.onError('Die 3D-Verbindung wurde unterbrochen. Bitte lade die Seite neu.');});
+    this.renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();this.events.onError('3D-Verbindung unterbrochen. Seite neu laden.');});
     this.resize();
   }
   draw(){if(this.pending)return;this.pending=true;requestAnimationFrame(()=>{this.pending=false;this.renderer.render(this.scene,this.camera);this.events.onFrame?.();});}
@@ -62,9 +64,9 @@ export class WeaponPreview {
     this.exitAim();
     if(enabled){
       this.editPose={position:this.camera.position.clone(),target:this.controls.target.clone(),fov:this.camera.fov,near:this.camera.near,far:this.camera.far,min:this.controls.minDistance,max:this.controls.maxDistance,width:this.host.clientWidth,height:this.host.clientHeight};
-      this.inspecting=true;this.side=1;this.events.onInspectChange?.(true);this.fit();
+      this.inspecting=true;this.side=DEFAULT_SIDE;this.events.onInspectChange?.(true);this.fit();
     }else{
-      const pose=this.editPose;this.inspecting=false;this.editPose=null;this.side=1;this.events.onInspectChange?.(false);
+      const pose=this.editPose;this.inspecting=false;this.editPose=null;this.side=DEFAULT_SIDE;this.events.onInspectChange?.(false);
       if(pose&&pose.width===this.host.clientWidth&&pose.height===this.host.clientHeight){
         this.camera.position.copy(pose.position);this.controls.target.copy(pose.target);this.camera.fov=pose.fov;this.camera.near=pose.near;this.camera.far=pose.far;this.controls.minDistance=pose.min;this.controls.maxDistance=pose.max;this.camera.updateProjectionMatrix();this.applyInteractionLock();this.controls.update();this.draw();
       }else this.fit();
@@ -95,7 +97,7 @@ export class WeaponPreview {
         if(!this.optic||!this.reticle)throw new Error('Das M4-Visier konnte nicht zugeordnet werden.');
         this.reticle.traverse(n=>{if(!n.isMesh)return;const g=n.geometry.clone();g.computeBoundingBox();const c=g.boundingBox.getCenter(new THREE.Vector3());g.translate(-c.x,-c.y,-c.z);g.scale(1.5,1.5,1.5);g.translate(c.x,c.y,c.z);n.geometry=g;});
       }else{this.optic=null;this.reticle=null;}
-      this.configure(this.equipment);this.side=1;this.fit();this.events.onReady(weapon.name);
+      this.configure(this.equipment);this.side=DEFAULT_SIDE;this.fit();this.events.onReady(weapon.name);
     }catch(error){if(ticket===this.request)this.events.onError(error.message||'Die 3D-Ansicht konnte nicht geladen werden.');}
   }
   configure(equipment){

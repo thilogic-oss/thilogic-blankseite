@@ -3,6 +3,21 @@
 Buildless HTML/ES modules, hosted by the existing GitHub Pages site.
 Entry: `/fps-shooter/`; editor: `/fps-shooter/klassen-editor/`.
 
+UI copy policy: use factual names, categories, availability, state and necessary
+controls only. Do not add slogans, motivational text or promotional weapon
+flavor unless requested. This applies to FPS landing and preview/editor UI;
+user-entered class names remain unchanged.
+
+Revision 17 removes landing-page slogans, weapon flavor descriptions and
+unused explanatory metadata; functional statuses and controls stay concise.
+
+Revision 17 frames all 3D weapons from the opposite default camera side so
+the barrel points left. Models retain their original transforms/geometry;
+the sight uses the unchanged actual model anchors and restores this view.
+Static tile/list/poster images are mirrored at the image element only;
+weapon names, level badges and controls remain normal. Existing rotation,
+zoom, side switching and the pan lock remain available.
+
 Revision 16 opens dedicated in-page selectors from attachment/optic cells and
 weapon cards. Attachment choices are a flat square grid with one existing
 3D preview on the right; heading buttons open the same selector. Weapon

@@ -1,7 +1,7 @@
-import {weapons,weaponClasses,classForWeapon,slotsForWeapon,defaults,slotIcon,attachmentLimit,weaponAllowedInSlot,equippedAttachments,planAttachmentChange} from './data.js?v=13';
-import {weaponSlots,CLASS_STORE as STORE,CLASS_DRAFT as DRAFT,LEGACY_STORE,LEGACY_DRAFT,newClass,validClass} from './loadout.js?v=13';
-import {CLASS_BANK_STORE,CLASS_COUNT,createClassBank} from './class-bank.js?v=13';
-import {WeaponPreview} from './preview.js?v=15';
+import {weapons,weaponClasses,classForWeapon,slotsForWeapon,defaults,slotIcon,attachmentLimit,weaponAllowedInSlot,equippedAttachments,planAttachmentChange} from './data.js?v=17';
+import {weaponSlots,CLASS_STORE as STORE,CLASS_DRAFT as DRAFT,LEGACY_STORE,LEGACY_DRAFT,newClass,validClass} from './loadout.js?v=17';
+import {CLASS_BANK_STORE,CLASS_COUNT,createClassBank} from './class-bank.js?v=17';
+import {WeaponPreview} from './preview.js?v=17';
 const $=id=>document.getElementById(id);
 let classLoadout=newClass(),activeWeaponSlot='primary',saved=[],picker=null;
 let classBank=[],screen='classes',previewClassIndex=0,editingClassIndex=0,initialDraft=null;
@@ -171,7 +171,7 @@ function pickerDetail(title,status=''){
 }
 function previewCandidate(context,id){
  if(!pickerContextMatches(context)||!weaponAllowedInSlot(id,context.owner)||picker.previewWeapon===id)return;
- picker.previewWeapon=id;const w=weapons.find(w=>w.id===id);pickerDetail(w.name,w.role);updateCaption();syncSelectedPreview();
+ picker.previewWeapon=id;const w=weapons.find(w=>w.id===id);pickerDetail(w.name,w.category);updateCaption();syncSelectedPreview();
 }
 function focusMenuChoice(field,value){
  $('picker-options').querySelector('[data-menu-field="'+field+'"][data-choice-value="'+value+'"]')?.focus({preventScroll:true});
@@ -197,7 +197,7 @@ function renderPickerMenu(){
    const inspect=()=>previewCandidate(context,candidate.id);button.addEventListener('pointerenter',inspect);button.addEventListener('focus',inspect);button.addEventListener('click',()=>{if(pickerContextMatches(context))chooseWeapon(context.classIndex,context.owner,candidate.id);});list.append(button);
   }
   list.onkeydown=e=>{if(!['ArrowUp','ArrowDown','Home','End'].includes(e.key))return;const buttons=[...list.querySelectorAll('button')],i=buttons.indexOf(document.activeElement);if(i<0)return;e.preventDefault();const next=e.key==='Home'?0:e.key==='End'?buttons.length-1:(i+(e.key==='ArrowDown'?1:-1)+buttons.length)%buttons.length;buttons[next].focus();};
-  const displayed=currentWeapon();pickerDetail(displayed.name,displayed.role);return;
+  const displayed=currentWeapon();pickerDetail(displayed.name,displayed.category);return;
  }
  list.setAttribute('role','group');list.setAttribute('aria-label',optic?'Visiere':'Aufsätze');list.removeAttribute('aria-labelledby');
  const entries=[];
@@ -260,7 +260,7 @@ function syncSelectedPreview(){
 }
 function renderCatalog(){
  $('catalog-list').replaceChildren();$('catalog-scope').textContent=classForWeapon(currentWeapon().id).name+' · '+slotsForWeapon(currentWeapon().id).length+' Kategorien';
- for(const s of slotsForWeapon(currentWeapon().id)){const card=element('article','catalog-card');card.innerHTML=slotIcon(s.id);card.append(element('h3',null,s.name),element('p',null,s.description),element('span',null,s.id==='optic'?'RDO-01 für M4 vorhanden':s.planned+' · in Vorbereitung'));$('catalog-list').append(card);}
+ for(const s of slotsForWeapon(currentWeapon().id)){const card=element('article','catalog-card');card.innerHTML=slotIcon(s.id);card.append(element('h3',null,s.name),element('span',null,s.id==='optic'&&currentWeapon().id==='m4'?'RDO-01':'Später'));$('catalog-list').append(card);}
 }
 function refreshSaved(){
  const select=$('saved-classes');select.replaceChildren();const first=element('option',null,'Vorlagen ('+saved.length+')');first.value='';select.append(first);for(const record of saved){const option=element('option',null,record.name);option.value=record.id;select.append(option);}select.value='';
@@ -271,11 +271,11 @@ $('save-class').addEventListener('click',()=>{
  if(screen!=='edit')return;const name=classLoadout.name.trim();if(!name){$('class-name').focus();return;}
  const copy=validClass({...classLoadout,name,id:classLoadout.id||crypto.randomUUID()}),next=saved.filter(r=>r.id!==copy.id);next.push(copy);
  try{localStorage.setItem(STORE,JSON.stringify(next));localStorage.setItem(DRAFT,JSON.stringify(copy));saved=next;classLoadout=copy;persistClassBank();renderOverview();refreshSaved();$('save-state').textContent='Gespeichert';toast('Gespeichert');}
- catch{toast('Speichern ist in diesem Browser nicht verfügbar. Deine aktuelle Auswahl bleibt erhalten.');}
+ catch{toast('Speichern nicht verfügbar.');}
 });
 $('saved-classes').addEventListener('change',e=>{
  if(screen!=='edit')return;const selected=saved.find(r=>r.id===e.target.value);if(!selected)return;
- leaveFreeView();const targetId=classLoadout.id;classLoadout=validClass(selected);classLoadout.id=targetId;activeWeaponSlot='primary';picker=null;classBank[editingClassIndex]=classLoadout;renderAll();dirty();toast('Zusammenstellung in Klasse '+(editingClassIndex+1)+' übernommen.');
+ leaveFreeView();const targetId=classLoadout.id;classLoadout=validClass(selected);classLoadout.id=targetId;activeWeaponSlot='primary';picker=null;classBank[editingClassIndex]=classLoadout;renderAll();dirty();toast('Vorlage übernommen.');
 });
 $('new-class').addEventListener('click',()=>{
  if(screen!=='edit')return;leaveFreeView();const id=classLoadout.id;classLoadout=newClass('Klasse '+(editingClassIndex+1));classLoadout.id=id;classBank[editingClassIndex]=classLoadout;activeWeaponSlot='primary';picker=null;renderAll();dirty();
@@ -293,7 +293,7 @@ function ensurePreview(){
   onReady:()=>{modelReady=true;$('model-loading').hidden=true;$('model-poster').hidden=true;updateViewUi();},
   onError:message=>{modelReady=false;previewFailed=true;$('model-loading').textContent=message;$('model-loading').hidden=false;$('model-poster').hidden=false;updateViewUi();},
   onAimChange:updateViewUi,onInspectChange:updateViewUi
- });}catch{$('model-loading').textContent='3D ist in diesem Browser nicht verfügbar. Du kannst deine Klasse weiterhin zusammenstellen.';}
+ });}catch{$('model-loading').textContent='3D-Ansicht nicht verfügbar.';}
 }
 showClassChooser(false);
 Object.defineProperty(window,'fpsEditor',{value:Object.freeze({snapshot(){return {loadout:JSON.parse(JSON.stringify({id:classLoadout.id,name:classLoadout.name,...selection(activeWeaponSlot)})),classLoadout:JSON.parse(JSON.stringify(classLoadout)),pageView:screen==='classes'?'classes':picker?.kind||'overview',screen,previewClassIndex,editingClassIndex,classBank:JSON.parse(JSON.stringify(classBank)),activeWeaponSlot,activeSlot:picker?.field||'optic',picker:picker?{...picker}:null,activeClass:classForWeapon(currentWeapon().id).id,visibleWeaponIds:[...document.querySelectorAll('[data-pick-weapon]')].map(e=>e.dataset.pickWeapon),visibleSlots:slotsForWeapon(currentWeapon().id).map(s=>s.id),connectors:[],savedCount:saved.length,modelReady,preview:preview?.snapshot()??null};}})});
