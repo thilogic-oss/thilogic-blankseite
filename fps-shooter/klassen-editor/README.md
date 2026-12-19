@@ -3,6 +3,17 @@
 Buildless HTML/ES modules, hosted by the existing GitHub Pages site.
 Entry: `/fps-shooter/`; editor: `/fps-shooter/klassen-editor/`.
 
+Revision 14 compacts the visual workbench: clipped close-up weapon thumbnails
+fill square tiles, with a small weapon name and a Level 1 badge. Level is a
+presentation baseline only; no XP, unlock rules or fabricated saved progress.
+Weapon selection has no visible "Waffe wählen" instructions; accessible labels,
+keyboard operation and click targets remain. Main/optic/attachment headings
+share one row. Redundant intro, preview and state prose is reduced. The large
+right-hand model remains directly rotatable. Original green/gold colors stay.
+Barlow Condensed Regular/SemiBold is self-hosted under assets/fonts with the
+unaltered SIL OFL license and exact source hashes. --game-ui-font is the local
+typography token; no separate game project or model geometry was changed.
+
 Revision 13 restricts the primary slot to assault rifles, SMGs, shotguns and
 repeaters; secondary offers only pistols. The same class predicate guards
 menus, keyboard navigation, selection, stored bank/drafts and template import.
@@ -86,4 +97,4 @@ Original Blender/GLB sources and their sealed packages were not edited.
 The editable native source models are retained in the existing weapon projects.
 
 Own game art: LicenseRef-User-Commissioned. Three.js 0.180.0 is vendored with its
-MIT license in `assets/vendor/THREE-LICENSE.txt`. No remote scripts or fonts.
+MIT license in `assets/vendor/THREE-LICENSE.txt`. No runtime remote scripts or fonts. Barlow Condensed is vendored under SIL OFL 1.1; see assets/fonts/OFL.txt and SOURCE.json.

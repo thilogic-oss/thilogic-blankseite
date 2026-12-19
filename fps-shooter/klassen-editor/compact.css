@@ -1,0 +1,88 @@
+@font-face{font-family:"Barlow Condensed";src:url("assets/fonts/BarlowCondensed-Regular.ttf") format("truetype");font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:"Barlow Condensed";src:url("assets/fonts/BarlowCondensed-SemiBold.ttf") format("truetype");font-style:normal;font-weight:600;font-display:swap}
+.workbench-page{--game-ui-font:"Barlow Condensed","Arial Narrow",sans-serif}
+.workbench-page .editor-main{font-family:var(--game-ui-font);padding:12px 24px}
+.workbench-page .editor-main button,.workbench-page .editor-main input,.workbench-page .editor-main select{font-family:inherit}
+.editing-class .workbench-title{display:none}
+.editing-class .workbench-heading{margin-bottom:10px;gap:12px;min-height:44px}
+.editing-class #class-management{display:flex;width:100%;justify-content:space-between}
+.editing-class .class-name{min-width:0;gap:0}
+.editing-class .class-name input{font-size:23px;font-weight:600;line-height:1;width:240px;padding:0}
+.editing-class .class-name span{font-size:12px;line-height:1.2}
+.editing-class .class-actions{gap:7px}
+.editing-class .class-actions select{font-size:16px;min-width:140px;padding-top:7px;padding-bottom:7px}
+.editing-class .class-actions .button{font-size:16px;min-height:36px;padding:6px 12px}
+.editing-class #loadout-overview{padding-top:10px;padding-bottom:8px}
+.editing-class #loadout-overview .loadout-intro{margin-bottom:10px;gap:12px;flex-wrap:nowrap}
+.editing-class #loadout-overview .loadout-intro>div{flex:1}
+.editing-class #loadout-title{font-size:24px;line-height:1;margin:0;font-weight:400;letter-spacing:.3px;text-transform:uppercase}
+.editing-class .loadout-stage-label{display:none}
+.editing-class #back-to-classes{font-size:16px;min-height:30px;padding:4px 10px}
+.editing-class #loadout-overview .loadout-layout{grid-template-columns:450px minmax(0,1fr);gap:18px}
+.editing-class .weapon-slots{display:flex;flex-direction:column;gap:12px}
+.editing-class .loadout-weapon-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));column-gap:7px;row-gap:6px;padding:10px;border-radius:4px}
+.editing-class .loadout-row-heading{grid-column:1/span 2;grid-row:1;margin:0;gap:4px;min-height:23px}
+.editing-class .loadout-row-heading h3{font-size:19px;line-height:23px;font-weight:400;letter-spacing:.35px;text-transform:uppercase}
+.editing-class .loadout-preview-button{display:grid;place-items:center;min-height:23px;width:24px;padding:2px;border:0;background:transparent}
+.editing-class .loadout-preview-button svg{width:19px;height:19px}
+.editing-class .loadout-row-body{display:contents}
+.editing-class .loadout-equipment-column .weapon-slot-card{grid-column:1/span 2;grid-row:2;display:block;position:relative;aspect-ratio:1;border-radius:2px;isolation:isolate}
+.editing-class .loadout-attachments{grid-column:3/span 3;grid-row:1/span 2;gap:7px}
+.editing-class .attachment-slot-group{gap:6px}
+.editing-class .attachment-slot-group h4{font-size:18px;line-height:23px;font-weight:400;letter-spacing:.55px;text-transform:uppercase}
+.editing-class .upgrade-slot-grid{gap:7px}
+.editing-class .attachment-slot-group .loadout-attachment{border-radius:2px}
+.editing-class .loadout-choice-panel{grid-column:1/-1;margin-top:3px;padding:9px}
+.editing-class .loadout-choice-heading{margin-bottom:8px}
+.editing-class .loadout-choice-heading h4{font-size:19px;font-weight:400;text-transform:uppercase}
+.editing-class .loadout-choice-close{font-size:16px}
+.editing-class .loadout-choice-class{font-size:17px;padding:5px 9px;min-height:32px}
+.editing-class .loadout-choice-option{min-height:85px;padding:10px;gap:5px}
+.editing-class .loadout-choice-option strong{font-size:17px;font-weight:400}
+.editing-class .loadout-choice-option small{font-size:14px}
+.editing-class .loadout-choice-weapons{grid-template-columns:repeat(3,minmax(0,1fr))}
+.loadout-choice-weapon{position:relative;display:block;aspect-ratio:1;overflow:hidden;padding:0;border-radius:2px;isolation:isolate}
+.loadout-equipment-column .weapon-slot-card>img,.loadout-choice-weapon>img,.class-summary-art>img{position:absolute;inset:0;display:block;width:100%;height:100%;min-height:0;padding:0;margin:0;object-fit:cover;object-position:48% 47%;transform:scale(1.09) rotate(-6deg);filter:none;z-index:-1}
+.loadout-equipment-column .weapon-slot-card[data-weapon=p17]>img,.loadout-choice-weapon[data-weapon=p17]>img,.class-summary-art[data-weapon=p17]>img{object-position:54% 46%;transform:scale(1.03) rotate(-5deg)}
+.loadout-equipment-column .weapon-slot-card .weapon-slot-details,.weapon-choice-caption,.class-summary-weapon-name{position:absolute;left:0;right:0;bottom:0;display:block;width:auto;border:0;background:linear-gradient(transparent,#121b14e8);padding:19px 8px 7px;margin:0;line-height:1}
+.loadout-equipment-column .weapon-slot-card .weapon-slot-details strong,.weapon-choice-caption strong,.class-summary-weapon-name strong{display:block;font:600 17px/1 var(--game-ui-font);letter-spacing:.45px;text-transform:uppercase;overflow-wrap:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.weapon-level{position:absolute;top:6px;right:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:29px;padding:3px 4px;background:var(--gold);color:#182015;line-height:1;z-index:1}
+.weapon-level>span{font:400 12px/1 var(--game-ui-font);letter-spacing:.3px}
+.weapon-level>strong{font:600 21px/1 var(--game-ui-font);margin-top:1px}
+.editing-class .future-equipment{margin-top:12px;padding-top:10px}
+.editing-class .future-equipment h3{font-size:18px;text-transform:uppercase;letter-spacing:.5px;font-weight:400;margin-bottom:7px}
+.editing-class .future-equipment-slots{max-width:210px;gap:8px}
+.editing-class .future-equipment-slots>div{display:flex;flex-direction:column;gap:6px;min-width:0}
+.editing-class .future-equipment-slots h4{font:400 18px/1.2 var(--game-ui-font);text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin:0}
+.editing-class .future-equipment-slots button{display:grid;place-items:center;width:100%;font-size:16px;padding:0}
+.editing-class .future-equipment-slots svg{width:24px;height:24px}
+.editing-class .loadout-catalog-button{font-size:15px;margin-top:8px}
+.editing-class .loadout-preview-host{top:12px}
+.editing-class .preview-heading{min-height:54px;padding:12px 18px 0}
+.editing-class .preview-heading h2{font-size:37px;line-height:1;letter-spacing:.5px;font-weight:400;text-transform:uppercase}
+.editing-class .preview-heading .eyebrow{font-family:var(--game-ui-font);font-size:14px;letter-spacing:1px;line-height:1;margin-bottom:3px;font-weight:400}
+.editing-class .loadout-preview-host .model-stage{height:clamp(440px,calc(100dvh - 218px),850px)}
+.editing-class .workbench-view-actions{gap:6px}
+.editing-class .workbench-view-actions .icon-button{font-size:16px;min-height:30px;padding:5px 8px}
+.editing-class .workbench-status{display:none}
+.editing-class .class-actions #save-class,.editing-class .class-actions #new-class{grid-column:auto;grid-row:auto}
+.class-chooser{padding-top:16px}
+.class-chooser-intro{margin-bottom:14px}
+.class-chooser-intro h2{font-size:30px;font-weight:400;text-transform:uppercase;letter-spacing:.6px}
+.class-select-button strong{font:400 21px/1.1 var(--game-ui-font);text-transform:uppercase;letter-spacing:.35px}
+.class-select-button small{font-size:15px}
+.class-summary{padding:18px}
+.class-summary-heading{margin-bottom:14px}
+.class-summary-heading h2{font-size:31px;font-weight:400;letter-spacing:.25px}
+.class-summary-heading .button{font-size:17px}
+.class-summary-weapon{display:block;padding:10px}
+.class-summary-weapon h3{font-size:19px;line-height:1.1;font-weight:400;letter-spacing:.5px;text-transform:uppercase;margin-bottom:8px}
+.class-summary-art{position:relative;isolation:isolate;overflow:hidden;aspect-ratio:1.75;border-radius:2px;background:#1f281e}
+.class-summary-art>img{transform:scale(1.08);object-position:49% 45%}
+.class-summary-fields:empty{display:none}
+.class-summary-fields{margin-top:8px;font-size:16px}
+.class-summary-field{font-size:16px}
+@media(max-width:1250px) and (min-width:981px){.editing-class #loadout-overview .loadout-layout{grid-template-columns:410px minmax(0,1fr);gap:14px}}
+@media(max-width:980px){.editing-class #loadout-overview .loadout-layout{grid-template-columns:minmax(0,1fr)}.editing-class .loadout-preview-host .model-stage{height:440px}.editing-class .loadout-equipment-column{max-width:560px}}
+@media(max-width:600px){.workbench-page .editor-main{padding:10px 12px}.editing-class #class-management{gap:12px;align-items:center}.editing-class .class-name{flex:1}.editing-class .class-name input{font-size:22px;width:100%}.editing-class .class-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;flex:0 0 148px}.editing-class .class-actions select{display:block;grid-column:1/-1;width:100%;min-width:0;max-width:none;min-height:30px;font-size:16px;padding-top:4px;padding-bottom:4px}.editing-class .class-actions .button{min-height:30px;padding:4px 8px}.editing-class #loadout-overview .loadout-intro>div{flex-basis:auto}.editing-class #loadout-title{font-size:22px}.editing-class .loadout-weapon-row{padding:9px;column-gap:6px}.editing-class .attachment-slot-group h4{font-size:17px}.editing-class .loadout-row-heading h3{font-size:18px}.editing-class .loadout-preview-host .model-stage{height:370px}.editing-class .preview-heading{padding:10px 12px 0}.editing-class .preview-heading h2{font-size:32px}.class-summary{padding:10px}.class-summary-weapon{padding:7px}.class-summary-weapon h3{font-size:17px}.class-summary-heading h2{font-size:23px}.class-summary-weapon-name strong{font-size:16px}.weapon-level{min-width:26px;padding:2px 3px}.weapon-level>span{font-size:11px}.weapon-level>strong{font-size:19px}}
+@media(max-width:400px){.editing-class .class-actions{display:grid;max-width:none;gap:4px}.editing-class .class-actions .button{width:100%;font-size:16px}.editing-class .loadout-row-heading{gap:0}.editing-class .loadout-row-heading h3{font-size:17px;letter-spacing:0}.editing-class .loadout-preview-button{width:20px}.editing-class .loadout-preview-button svg{width:16px}.editing-class .loadout-choice-weapons{grid-template-columns:repeat(2,minmax(0,1fr))}.loadout-equipment-column .weapon-slot-card .weapon-slot-details strong{font-size:15px}.class-summary-art{aspect-ratio:1.25}}

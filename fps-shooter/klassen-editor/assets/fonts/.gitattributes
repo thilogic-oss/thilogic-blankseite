@@ -1,0 +1,3 @@
+*.ttf binary
+OFL.txt -text whitespace=-blank-at-eol
+SOURCE.json text eol=lf
