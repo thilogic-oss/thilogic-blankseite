@@ -144,3 +144,12 @@ The editable native source models are retained in the existing weapon projects.
 
 Own game art: LicenseRef-User-Commissioned. Three.js 0.180.0 is vendored with its
 MIT license in `assets/vendor/THREE-LICENSE.txt`. No runtime remote scripts or fonts. Barlow Condensed is vendored under SIL OFL 1.1; see assets/fonts/OFL.txt and SOURCE.json.
+
+R19 soft class transition: the shared workspace and class list now slide over
+640ms with a gentle ease-out. Forward entry comes from the right and Back
+reverses the direction. Both old and new workspace snapshots move and blend
+throughout the transition; the fallback uses the same duration. Reduced-motion
+preferences still skip motion. The existing poster carries the animation; 3D
+initialization/model synchronization runs after the transition so it cannot interrupt
+the first entry swipe. A Back action during motion discards the queued preview.
+Navigation, autosave and model assets are unchanged.

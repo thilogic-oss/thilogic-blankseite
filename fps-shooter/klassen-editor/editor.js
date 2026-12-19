@@ -6,7 +6,7 @@ const $=id=>document.getElementById(id);
 let classLoadout=newClass(),activeWeaponSlot='primary',saved=[],picker=null;
 let classBank=[],screen='classes',previewClassIndex=0,editingClassIndex=0,initialDraft=null;
 let preview=null,toastTimer,modelReady=false,previewFailed=false;
-let navigationTransition=null,transitionPhase='none',pendingBack=false;
+let navigationTransition=null,transitionPhase='none',pendingBack=false,deferredPreviewReset=null;
 try{
  const records=JSON.parse(localStorage.getItem(STORE)??localStorage.getItem(LEGACY_STORE)??'[]');
  if(Array.isArray(records))saved=records.map(validClass).filter(Boolean);
@@ -72,6 +72,12 @@ function previewClass(index,internal=false){
  const primary=weapons.find(w=>w.id===classLoadout.weapons.primary.weapon),hero=element('div','class-preview-hero'),heroTitle=element('h3',null,primary.name),image=element('img');image.src=primary.image;image.width=934;image.height=366;image.alt=primary.name;hero.append(heroTitle,image);
  layout.append(equipment,hero);summary.append(layout);
 }
+function finishScreenChange(transition){
+ if(navigationTransition!==transition)return;
+ navigationTransition=null;transitionPhase='none';delete document.documentElement.dataset.screenDirection;
+ const reset=deferredPreviewReset;deferredPreviewReset=null;
+ if(reset!==null&&screen==='edit'&&!pendingBack)syncSelectedPreview(reset);
+}
 function changeScreen(update,direction){
  if(navigationTransition)return;
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -80,11 +86,11 @@ function changeScreen(update,direction){
  if(document.startViewTransition){
   transitionPhase='capture';const transition=document.startViewTransition(update);navigationTransition=transition;
   transition.ready.then(()=>{if(navigationTransition===transition)transitionPhase='running';}).catch(()=>{});
-  transition.finished.catch(()=>{}).finally(()=>{if(navigationTransition===transition){navigationTransition=null;transitionPhase='none';delete document.documentElement.dataset.screenDirection;}});
+  transition.finished.catch(()=>{}).finally(()=>finishScreenChange(transition));
  }else{
-  update();const surface=screen==='classes'?document.querySelector('.class-preview-layout'):document.querySelector('#loadout-overview .loadout-layout');
-  const animation=surface?.animate([{transform:'translateX('+(direction==='forward'?70:-70)+'px)',opacity:.5},{transform:'translateX(0)',opacity:1}],{duration:320,easing:'cubic-bezier(.22,.7,.25,1)'});
-  if(animation){navigationTransition=animation;transitionPhase='running';animation.finished.catch(()=>{}).finally(()=>{if(navigationTransition===animation){navigationTransition=null;transitionPhase='none';delete document.documentElement.dataset.screenDirection;}});}else delete document.documentElement.dataset.screenDirection;
+  transitionPhase='capture';update();const surface=screen==='classes'?document.querySelector('.class-preview-layout'):document.querySelector('#loadout-overview .loadout-layout');
+  const animation=surface?.animate([{transform:'translateX('+(direction==='forward'?160:-160)+'px)',opacity:0},{transform:'translateX(0)',opacity:1}],{duration:640,easing:'cubic-bezier(.22,.61,.36,1)'});
+  if(animation){navigationTransition=animation;transitionPhase='running';animation.finished.catch(()=>{}).finally(()=>finishScreenChange(animation));}else finishScreenChange(null);
  }
 }
 function showClassChooser(focus=false){if(screen==='classes')showClassChooserNow(focus);else changeScreen(()=>showClassChooserNow(focus),'back');}
@@ -289,8 +295,13 @@ function updateViewUi(){
  $('canvas-host').setAttribute('aria-label',aiming?'Rotpunktblick. Mausrad zoomt. Escape kehrt zur drehbaren 3D-Ansicht zurück.':'Drehbare 3D-Ansicht. Ziehen oder Pfeiltasten drehen, Mausrad oder Plus und Minus zoomen.');
 }
 function syncSelectedPreview(resetOrientation=false){
+ if(transitionPhase!=='none'){
+  deferredPreviewReset=resetOrientation||deferredPreviewReset===true;modelReady=false;updateViewUi();
+  $('canvas-host').style.visibility='hidden';$('model-poster').hidden=false;$('model-loading').hidden=true;return;
+ }
+ $('canvas-host').style.visibility='';
  ensurePreview();preview?.setOverviewMode(true);const selected=displaySelection();
- if(preview?.weapon?.id===selected.weapon&&!previewFailed){if(JSON.stringify(preview.equipment)!==JSON.stringify(selected.attachments))preview.configure(selected.attachments);if(preview.model){modelReady=true;if(resetOrientation)preview.resetView();else preview.fit();}updateViewUi();return;}
+ if(preview?.weapon?.id===selected.weapon&&!previewFailed){if(JSON.stringify(preview.equipment)!==JSON.stringify(selected.attachments))preview.configure(selected.attachments);if(preview.model){modelReady=true;$('model-poster').hidden=true;$('model-loading').hidden=true;if(resetOrientation)preview.resetView();else preview.fit();}updateViewUi();return;}
  modelReady=false;updateViewUi();$('model-poster').hidden=false;$('model-loading').hidden=false;preview?.load(currentWeapon(),selected.attachments);
 }
 function renderCatalog(){
@@ -310,7 +321,7 @@ $('new-class').addEventListener('click',()=>{
  if(screen!=='edit')return;leaveFreeView();const id=classLoadout.id;classLoadout=newClass('Klasse '+(editingClassIndex+1));classLoadout.id=id;classBank[editingClassIndex]=classLoadout;activeWeaponSlot='primary';picker=null;renderAll();dirty();
 });
 function navigateBack(){
- if(navigationTransition){if(pendingBack)return;pendingBack=true;const active=navigationTransition;active.skipTransition?.();active.finish?.();Promise.resolve(active.finished).catch(()=>{}).then(()=>{if(navigationTransition===active){navigationTransition=null;transitionPhase='none';delete document.documentElement.dataset.screenDirection;}pendingBack=false;navigateBack();});return;}
+ if(navigationTransition){if(pendingBack)return;pendingBack=true;const active=navigationTransition;active.skipTransition?.();active.finish?.();Promise.resolve(active.finished).catch(()=>{}).then(()=>{finishScreenChange(active);pendingBack=false;navigateBack();});return;}
  if($('catalog-dialog').open){$('catalog-dialog').close();return;}
  if(preview?.aiming){preview.toggleAim();return;}
  if(picker){closePicker(true);return;}
