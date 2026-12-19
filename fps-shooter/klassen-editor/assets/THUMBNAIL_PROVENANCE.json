@@ -1,0 +1,158 @@
+{
+  "revision": "workbench-r22",
+  "license": "LicenseRef-User-Commissioned",
+  "method": "Transparent screenshots of actual unchanged web models using the shared preview renderer and horizontal default side camera; native left-facing images without CSS reflection or tilt. P17 has a square portrait render.",
+  "sourceModelAndMaterialWrites": false,
+  "assets": [
+    {
+      "id": "m4",
+      "size": {
+        "width": 934,
+        "height": 366
+      },
+      "camera": [
+        0.06400000303983698,
+        0.20246620476245886,
+        -0.844071081188741
+      ],
+      "target": [
+        0.06400000303983688,
+        0.2024662047624588,
+        0.004000000655651068
+      ],
+      "modelLoaded": true,
+      "visibleMeshCount": 26,
+      "modelSHA256": "86c999a1821762f19a7daf3118e56760e75676884296574686b7dbc29de181bb",
+      "renderSHA256": "a6191bd1806f02c8e83b4577ac85dc06002d3d12302f97f945f1b208b671a8e2",
+      "webPath": "fps-shooter/klassen-editor/assets/m4.webp",
+      "webSHA256": "4be25ae8652fdc4319c1d35f4b04b64e24b2d4d30efa4d3d3739ba9eec76768a",
+      "transparentCorners": true,
+      "alphaBounds": [
+        155,
+        55,
+        783,
+        311
+      ]
+    },
+    {
+      "id": "mp5",
+      "size": {
+        "width": 934,
+        "height": 366
+      },
+      "camera": [
+        -0.04107389599084845,
+        0.17910742759704598,
+        -0.7238258320663471
+      ],
+      "target": [
+        -0.04107389599084854,
+        0.17910742759704593,
+        -0.007190836593508761
+      ],
+      "modelLoaded": true,
+      "visibleMeshCount": 24,
+      "modelSHA256": "827d3435dc322fd1120d4029f3f829290d4f2211044e7eb4ab345db2d8691dfd",
+      "renderSHA256": "bd456df1aaa3e3cf6906512a862beab53bfbe72c5563d258b17ba658a56ee403",
+      "webPath": "fps-shooter/klassen-editor/assets/mp5.webp",
+      "webSHA256": "a9f8f283a5b3ca2b40c5f98a1170155ceaae5ff04bb9aee249a0ca7a842b354f",
+      "transparentCorners": true,
+      "alphaBounds": [
+        152,
+        59,
+        786,
+        308
+      ]
+    },
+    {
+      "id": "p17",
+      "size": {
+        "width": 600,
+        "height": 600
+      },
+      "camera": [
+        -0.0005871877074241065,
+        -0.006103699930716999,
+        -0.4681938201133548
+      ],
+      "target": [
+        -0.0005871877074241638,
+        -0.0061036999307170275,
+        -9.749975652084685e-05
+      ],
+      "modelLoaded": true,
+      "visibleMeshCount": 65,
+      "modelSHA256": "02bf601dfb201c8cd5d315d3a01c1dd95322527697de2afaeb9cc91012e8f19c",
+      "renderSHA256": "bb7c238e867174ccf333190d573d0ec847b675a026ad19d1180bd36df8ae8797",
+      "webPath": "fps-shooter/klassen-editor/assets/p17.webp",
+      "webSHA256": "ccba65f5328f3d33e0368d7d1645474fef7e702c11177cf87bb9376a2e05dd8c",
+      "transparentCorners": true,
+      "alphaBounds": [
+        71,
+        145,
+        526,
+        457
+      ]
+    },
+    {
+      "id": "kar",
+      "size": {
+        "width": 934,
+        "height": 366
+      },
+      "camera": [
+        -0.004499994218349338,
+        0.15474804863333708,
+        -0.9501345387361319
+      ],
+      "target": [
+        -0.004499994218349457,
+        0.15474804863333702,
+        0.018149999901652322
+      ],
+      "modelLoaded": true,
+      "visibleMeshCount": 17,
+      "modelSHA256": "bbb48376dd78f285dc4936d88690d4f560cf34d9fdfa9e288a964fa57b813322",
+      "renderSHA256": "d4c547465da62ae772b370edb1e439ce4e7106f5d293ca2ce6e2bfef805e67d7",
+      "webPath": "fps-shooter/klassen-editor/assets/kar.webp",
+      "webSHA256": "f8e90a2357b04b1ca9223734c2e7bd502ccd7598d607d9d8dbb1a22d4acf2c53",
+      "transparentCorners": true,
+      "alphaBounds": [
+        114,
+        114,
+        824,
+        252
+      ]
+    },
+    {
+      "id": "double",
+      "size": {
+        "width": 934,
+        "height": 366
+      },
+      "camera": [
+        0.18139500916004195,
+        0.21030000108294195,
+        -1.0309047797843747
+      ],
+      "target": [
+        0.1813950091600418,
+        0.2103000010829419,
+        8.326672684688674e-17
+      ],
+      "modelLoaded": true,
+      "visibleMeshCount": 14,
+      "modelSHA256": "f2a55cd26f621fbd67f60095776a6dc384ff3231bda74ab2ccf23c9edc14237e",
+      "renderSHA256": "3d50c680c691c79fcd7100389ee2a5b8cc262c0058f7df35d2b3e0d974958dc2",
+      "webPath": "fps-shooter/klassen-editor/assets/double.webp",
+      "webSHA256": "8b49ced9cb13bbd95e7caf76ed7ac51d6d4fe34e8ca9ee0a96b7a28bfdf17880",
+      "transparentCorners": true,
+      "alphaBounds": [
+        115,
+        124,
+        825,
+        242
+      ]
+    }
+  ]
+}

@@ -1,5 +1,19 @@
 # Thilogic · FPS Shooter · Klassen Editor
 
+R22 uses one flat preview background (#20291e) in class heroes, weapon tiles,
+selectors and the shared 3D panel. Perspective grid and caption gradients are
+removed from these previews. All five weapon thumbnails are freshly rendered
+from the unchanged web GLBs onto transparent canvases; no baked image rectangle
+remains. Their native view faces left, so CSS mirroring and the old -5/-6 degree
+tile rotations are removed. P17 has a square portrait thumbnail and its list
+uses contain fit. GLBs, materials, fonts and equipment images remain unchanged.
+THUMBNAIL_PROVENANCE.json records model/render/image hashes and camera poses.
+
+The 3D default / Fit / Side camera is level and exactly side-on. Normal free
+rotation, zoom, pan lock, sight view and its camera restoration remain. Existing
+class and equipment state is preserved; only module/image cache URLs change.
+
+
 R21 adds the existing SG-01 R11 game-art model under Primary equipment. The
 square Primary cell opens the existing inline picker with Ohne / Splittergranate,
 using the same shared rotatable 3D renderer. Selection returns to the class and
@@ -47,8 +61,9 @@ unused explanatory metadata; functional statuses and controls stay concise.
 Revision 17 frames all 3D weapons from the opposite default camera side so
 the barrel points left. Models retain their original transforms/geometry;
 the sight uses the unchanged actual model anchors and restores this view.
-Static tile/list/poster images are mirrored at the image element only;
-weapon names, level badges and controls remain normal. Existing rotation,
+R17 static tile/list/poster images were mirrored at the image element; R22
+replaces them with native left-facing transparent renders. Previously,
+weapon names, level badges and controls remained normal. Existing rotation,
 zoom, side switching and the pan lock remain available.
 
 Revision 16 opens dedicated in-page selectors from attachment/optic cells and

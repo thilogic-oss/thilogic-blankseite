@@ -139,7 +139,7 @@ export class WeaponPreview {
     if(!this.model)return;this.exitAim();this.model.updateMatrixWorld(true);const box=this.bounds();if(box.isEmpty())return;
     const center=box.getCenter(new THREE.Vector3());const radius=Math.max(box.getSize(new THREE.Vector3()).length()/2,.01);
     this.camera.fov=33;const half=THREE.MathUtils.degToRad(this.camera.fov)/2;const horizontal=Math.atan(Math.tan(half)*this.camera.aspect);
-    const direction=new THREE.Vector3(.13,.10,this.side).normalize();const right=new THREE.Vector3().crossVectors(this.camera.up,direction).normalize();const up=new THREE.Vector3().crossVectors(direction,right).normalize();let distance=0;
+    const direction=new THREE.Vector3(0,0,this.side);const right=new THREE.Vector3().crossVectors(this.camera.up,direction).normalize();const up=new THREE.Vector3().crossVectors(direction,right).normalize();let distance=0;
     const verticalSpace=(this.inspecting||this.overviewMode) ? .82 : this.host.clientWidth<600 ? .44 : .56;
     for(const x of [box.min.x,box.max.x])for(const y of [box.min.y,box.max.y])for(const z of [box.min.z,box.max.z]){const p=new THREE.Vector3(x,y,z).sub(center);distance=Math.max(distance,Math.abs(p.dot(right))/(Math.tan(horizontal)*.88)+p.dot(direction),Math.abs(p.dot(up))/(Math.tan(half)*verticalSpace)+p.dot(direction));}
     distance=Math.max(radius*.3,distance*1.14);this.controls.target.copy(center);this.camera.position.copy(center).addScaledVector(direction,distance);

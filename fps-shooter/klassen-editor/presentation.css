@@ -1,0 +1,20 @@
+.workbench-page,.landing{--preview-background:#20291e}
+.workbench-page .preview-panel,.workbench-page .model-stage,.workbench-page .preview-panel.aiming .model-stage,
+.workbench-page .class-preview-hero,.landing .editor-entry{background:var(--preview-background)}
+.workbench-page .stage-grid{display:none}
+.workbench-page .loadout-equipment-column .weapon-slot-card,
+.workbench-page .loadout-equipment-column .weapon-slot-card:is(:hover,:focus-visible,[aria-expanded=true]),
+.workbench-page .preview-weapon-tile,.workbench-page .class-summary-art,.workbench-page .loadout-choice-weapon,
+.workbench-page .picker-weapon-row,.workbench-page .picker-weapon-row:is(:hover,:focus-visible,[aria-pressed=true]){background:var(--preview-background)}
+.workbench-page .loadout-equipment-column .weapon-slot-card .weapon-slot-details,
+.workbench-page .preview-weapon-tile .weapon-slot-details,
+.workbench-page .weapon-choice-caption,.workbench-page .class-summary-weapon-name{background:none}
+.workbench-page .loadout-equipment-column .weapon-slot-card>img,
+.workbench-page .loadout-choice-weapon>img,.workbench-page .class-summary-art>img,
+.workbench-page .preview-weapon-tile>img{transform:scale(1.4);object-position:50% 50%}
+.workbench-page .loadout-equipment-column .weapon-slot-card[data-weapon=p17]>img,
+.workbench-page .loadout-choice-weapon[data-weapon=p17]>img,.workbench-page .class-summary-art[data-weapon=p17]>img,
+.workbench-page .preview-weapon-tile[data-weapon=p17]>img{transform:scale(1.08);object-position:50% 50%}
+.workbench-page .class-preview-hero img,.workbench-page #model-poster,
+.workbench-page .picker-weapon-row img{transform:none}
+.workbench-page .picker-weapon-row[data-pick-weapon=p17] img{object-fit:contain;object-position:50% 50%}
