@@ -1,0 +1,33 @@
+{
+  "design": "P17 / 02 Einsatz",
+  "source": "Concept01 • duty",
+  "purpose": "Exterior game model for the class editor",
+  "baseUnchanged": true,
+  "inputs": {
+    "p17.glb": "02bf601dfb201c8cd5d315d3a01c1dd95322527697de2afaeb9cc91012e8f19c",
+    "R1_Modular.glb": "6f59aac496374d9e443cd8bc756fbae10e242926ee1e65244b6b4fd181106c24",
+    "optic.js": "7d94dd1c1278a8f146029ae3d67aad90ace6d8a0bf54e0a92b1eb2262a59da79",
+    "magazine.js": "543dac03fedcedebd430da2f8d07fa9d58fce62de4ce0ae131334f658b8c516f",
+    "suppressor.js": "7738bffdde6a1df6e4ab12992a285a106e27a4179f011f0f48882e96f2029306",
+    "studio.js": "b914cb94d077939494a380e8d72122abb97071325fda46b90a113ef25bb5d37c"
+  },
+  "groups": [
+    "R1_Modular",
+    "P17_Suppressor_duty",
+    "P17_Magazine_duty"
+  ],
+  "generated": [
+    {
+      "name": "P17_Suppressor_duty",
+      "triangles": 5248
+    },
+    {
+      "name": "P17_Magazine_duty",
+      "triangles": 3472
+    }
+  ],
+  "parts": {
+    "bytes": 967448,
+    "sha256": "af26eba5d8b2cb68b1de5c06b3331ed44c528a6ad26d09ec485b787922a03070"
+  }
+}

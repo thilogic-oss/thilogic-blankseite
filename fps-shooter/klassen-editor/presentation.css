@@ -18,3 +18,21 @@
 .workbench-page .class-preview-hero img,.workbench-page #model-poster,
 .workbench-page .picker-weapon-row img{transform:none}
 .workbench-page .picker-weapon-row[data-pick-weapon=p17] img{object-fit:contain;object-position:50% 50%}
+.part-render{display:block;object-fit:contain;pointer-events:none}
+.loadout-attachment>.part-render,.preview-slot>.part-render{width:98%;height:98%;min-height:0}
+.picker-attachment-tile>.part-render{position:absolute;inset:2% 2% auto;width:96%;height:76%}
+.picker-attachment-tile[data-choice-value=extension02]>strong,#picker-item-title{hyphens:manual}
+.picker-attachment-tile[aria-disabled=true]>.part-render{opacity:.55}
+.catalog-card>.part-render{width:34px;height:34px;grid-row:1/4}
+@media(max-width:440px){
+  .picker-attachment-tile>.part-render{height:65%}
+  .picker-attachment-tile:has(.part-render)>strong{font-size:clamp(14px,4vw,17px)}
+}
+@media(max-width:540px){
+  .picker-mode .picker-detail{max-width:48%}
+  .picker-mode .picker-detail h3{font-size:clamp(23px,6.65vw,28px)}
+  .picker-mode .picker-detail p{margin-top:4px}
+}
+@media(max-width:365px){
+  .picker-attachment-tile:has(.part-render)>strong{left:4px;right:4px;font-size:13px}
+}

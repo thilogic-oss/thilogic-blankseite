@@ -1,5 +1,13 @@
 # Thilogic · FPS Shooter · Klassen Editor
 
+R23 adds the P17 Einsatz set. R1 replaces both iron sights while equipped.
+The suppressor and magazine extension use the two independent attachment
+slots. Existing classes keep their selections and the same storage keys.
+The seven equipped thumbnails show the actual combinations. The unchanged
+base pistol and a separate GLB with the three visual groups share one renderer.
+The original Kompakt and Sport concepts stay in the local design project.
+The editor only previews the parts and saves their selection.
+
 R22 uses one flat preview background (#20291e) in class heroes, weapon tiles,
 selectors and the shared 3D panel. Perspective grid and caption gradients are
 removed from these previews. All five weapon thumbnails are freshly rendered

@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import {OrbitControls} from './assets/vendor/OrbitControls.js';
 import {GLTFLoader} from './assets/vendor/GLTFLoader.js';
 import {RoomEnvironment} from './assets/vendor/RoomEnvironment.js';
+import {pistolLights,preparePistol} from './p17.js?v=23';
 
 // Refer to actual part groups or exported mount anchors. Fractions select a
 // position within the part's existing world bounds; no weapon geometry moves.
@@ -28,9 +29,11 @@ export class WeaponPreview {
     const environment=new RoomEnvironment();const pmrem=new THREE.PMREMGenerator(this.renderer);
     this.environment=pmrem.fromScene(environment,.04);this.scene.environment=this.environment.texture;
     environment.dispose();pmrem.dispose();
-    this.scene.add(new THREE.HemisphereLight(0xe4e9e0,0x354230,1.8));
-    const key=new THREE.DirectionalLight(0xfff0d7,3);key.position.set(1,2,2);this.scene.add(key);
-    const fill=new THREE.DirectionalLight(0xd0dfef,2);fill.position.set(-1,1,-1.5);this.scene.add(fill);
+    this.lights=new THREE.Group();this.pistolLights=pistolLights();this.pistolLights.visible=false;
+    this.lights.add(new THREE.HemisphereLight(0xe4e9e0,0x354230,1.8));
+    const key=new THREE.DirectionalLight(0xfff0d7,3);key.position.set(1,2,2);this.lights.add(key);
+    const fill=new THREE.DirectionalLight(0xd0dfef,2);fill.position.set(-1,1,-1.5);this.lights.add(fill);
+    this.scene.add(this.lights,this.pistolLights);
     this.controls=new OrbitControls(this.camera,this.renderer.domElement);
     this.controls.enablePan=false;
     this.controls.enableDamping=false;this.controls.addEventListener('change',()=>this.draw());
@@ -76,18 +79,30 @@ export class WeaponPreview {
   clear(){
     this.setInspecting(false);this.exitAim();++this.request;
     if(this.model){this.scene.remove(this.model);this.disposeModel(this.model);}
-    this.model=null;this.weapon=null;this.equipment=null;this.optic=null;this.reticle=null;this.mountPoints={};this.draw();
+    this.model=null;this.weapon=null;this.equipment=null;this.pistol=null;this.optic=null;this.reticle=null;this.mountPoints={};this.draw();
   }
   async load(weapon,equipment){
     this.setInspecting(false);this.exitAim();
     this.weapon=weapon;this.equipment={...equipment};this.mountPoints={};const ticket=++this.request;
+    this.pistol=null;this.optic=null;this.reticle=null;
     this.exitAim();this.events.onLoading(weapon.name);
     if(this.model){this.scene.remove(this.model);this.disposeModel(this.model);this.model=null;}
     this.draw();
     try{
-      const gltf=await new GLTFLoader().loadAsync(weapon.model);
-      if(ticket!==this.request){this.disposeModel(gltf.scene);return;}
-      const root=gltf.scene;root.rotation.y=weapon.rotationY??-Math.PI/2;
+      const loader=new GLTFLoader(),isPistol=weapon.id==='p17';
+      const urls=isPistol?[weapon.model,'assets/p17-einsatz/parts.glb']:[weapon.model];
+      const results=await Promise.allSettled(urls.map(url=>loader.loadAsync(url)));
+      const failure=results.find(r=>r.status==='rejected');
+      if(ticket!==this.request||failure){
+        for(const r of results)if(r.status==='fulfilled')this.disposeModel(r.value.scene);
+        if(failure)throw failure.reason;
+        return;
+      }
+      const root=results[0].value.scene;root.rotation.y=weapon.rotationY??-Math.PI/2;
+      if(isPistol)root.add(results[1].value.scene);
+      this.lights.visible=!isPistol;this.pistolLights.visible=isPistol;
+      this.scene.environmentRotation.y=isPistol ? .5 : 0;
+      this.renderer.toneMappingExposure=isPistol?1.23:1.35;
       root.traverse(n=>{
         if(!n.isMesh)return;
         const materials=Array.isArray(n.material)?n.material:[n.material];
@@ -101,7 +116,9 @@ export class WeaponPreview {
         this.optic=root.getObjectByName('ATT_Optic');this.reticle=root.getObjectByName('OPT_Reticle');
         if(!this.optic||!this.reticle)throw new Error('Das M4-Visier konnte nicht zugeordnet werden.');
         this.reticle.traverse(n=>{if(!n.isMesh)return;const g=n.geometry.clone();g.computeBoundingBox();const c=g.boundingBox.getCenter(new THREE.Vector3());g.translate(-c.x,-c.y,-c.z);g.scale(1.5,1.5,1.5);g.translate(c.x,c.y,c.z);n.geometry=g;});
-      }else{this.optic=null;this.reticle=null;}
+      }else if(isPistol){
+        this.pistol=preparePistol(root);this.optic=this.pistol.optic;this.reticle=this.pistol.reticle;
+      }
       this.configure(this.equipment);this.side=DEFAULT_SIDE;this.fit();this.events.onReady(weapon.name);
     }catch(error){if(ticket===this.request)this.events.onError(error.message||'Die 3D-Ansicht konnte nicht geladen werden.');}
   }
@@ -111,12 +128,19 @@ export class WeaponPreview {
       const equipped=equipment.optic==='rdo01';this.optic.visible=equipped;this.reticle.visible=false;
       for(const name of ['PART_FrontSight','PART_RearSight']){const part=this.model.getObjectByName(name);if(part)part.visible=!equipped;}
     }
+    if(this.pistol){
+      this.optic.visible=equipment.optic==='r1';this.reticle.visible=false;
+      for(const iron of this.pistol.irons)iron.visible=!this.optic.visible;
+      this.pistol.barrel.visible=equipment.barrel==='suppressor02';
+      this.pistol.ammo.visible=equipment.ammo==='extension02';
+    }
     this.refreshMountPoints();this.draw();
   }
   refreshMountPoints(){
     this.mountPoints={};if(!this.model)return;this.model.updateMatrixWorld(true);
     for(const [id,original] of Object.entries(mountRules[this.weapon.id]||{})){
-      const rule=id==='optic'&&this.weapon.id==='m4'&&this.equipment.optic==='rdo01'?['ATT_Optic']:original;
+      const part=this.pistol?.[id];
+      const rule=part?.visible?[part.name]:id==='optic'&&this.weapon.id==='m4'&&this.equipment.optic==='rdo01'?['ATT_Optic']:original;
       if(!rule)continue;const object=this.model.getObjectByName(rule[0])||this.model.getObjectByName(THREE.PropertyBinding.sanitizeNodeName(rule[0]));if(!object)continue;
       let world;
       if(rule[1]==='origin')world=object.getWorldPosition(new THREE.Vector3());
@@ -150,16 +174,23 @@ export class WeaponPreview {
   flip(){if(!this.overviewMode&&!this.inspecting)return;this.side*=-1;this.fit();}
   toggleAim(){
     if(this.aiming){this.exitAim();this.draw();return;}
-    if(this.weapon?.id!=='m4'||this.equipment.optic!=='rdo01'||!this.model)return;
+    if(!this.model||!this.optic?.visible||!this.reticle)return;
     this.setInspecting(false);
-    const owner=this.model.getObjectByName('M4_GameAsset');const data=owner?.userData;
-    if(!Array.isArray(data?.optic_eye_gltf)||!Array.isArray(data?.optic_target_gltf))return;
+    let target,position,fov;
+    if(this.pistol){
+      target=this.reticle.getWorldPosition(new THREE.Vector3());
+      position=target.clone().add(new THREE.Vector3(-.111,0,0));fov=21;
+    }else{
+      const owner=this.model.getObjectByName('M4_GameAsset'),data=owner?.userData;
+      if(!Array.isArray(data?.optic_eye_gltf)||!Array.isArray(data?.optic_target_gltf))return;
+      target=owner.localToWorld(new THREE.Vector3().fromArray(data.optic_target_gltf));
+      const eye=owner.localToWorld(new THREE.Vector3().fromArray(data.optic_eye_gltf));
+      const rear=owner.localToWorld(new THREE.Vector3().fromArray(data.optic_rear_gltf));
+      position=rear.addScaledVector(target.clone().sub(eye).normalize(),.00682);fov=34.53798914;
+    }
     this.savedCamera={position:this.camera.position.clone(),target:this.controls.target.clone(),fov:this.camera.fov,near:this.camera.near,far:this.camera.far,width:this.host.clientWidth,height:this.host.clientHeight};
-    const target=owner.localToWorld(new THREE.Vector3().fromArray(data.optic_target_gltf));
-    const eye=owner.localToWorld(new THREE.Vector3().fromArray(data.optic_eye_gltf));
-    const rear=owner.localToWorld(new THREE.Vector3().fromArray(data.optic_rear_gltf));
-    const forward=target.clone().sub(eye).normalize();this.camera.position.copy(rear).addScaledVector(forward,.00682);
-    this.controls.target.copy(target);this.camera.fov=34.53798914;this.camera.near=.0005;this.camera.updateProjectionMatrix();this.camera.lookAt(target);
+    this.camera.position.copy(position);
+    this.controls.target.copy(target);this.camera.fov=fov;this.camera.near=.0005;this.camera.updateProjectionMatrix();this.camera.lookAt(target);
     this.controls.enabled=false;this.reticle.visible=true;this.aiming=true;this.events.onAimChange(true);this.draw();
   }
   exitAim(){
@@ -172,7 +203,7 @@ export class WeaponPreview {
   snapshot(){
     this.camera.updateMatrixWorld(true);const visible=[];this.model?.traverseVisible(n=>{if(n.isMesh)visible.push(n.name);});
     return {weapon:this.weapon?.id,modelLoaded:!!this.model,request:this.request,visibleMeshNames:visible,opticVisible:!!this.optic?.visible,reticleVisible:!!this.reticle?.visible,aiming:this.aiming,overview:this.overviewMode,inspect:this.inspecting,viewMode:this.aiming?'aim':this.inspecting?'inspect':this.overviewMode?'orbit':'edit',orbitEnabled:this.controls.enabled,fov:this.camera.fov,
-      ironVisible:this.weapon?.id==='m4'?['PART_FrontSight','PART_RearSight'].some(n=>this.model?.getObjectByName(n)?.visible):null,
+      ironVisible:this.pistol?this.pistol.irons.some(n=>n.visible):this.weapon?.id==='m4'?['PART_FrontSight','PART_RearSight'].some(n=>this.model?.getObjectByName(n)?.visible):null,
       camera:this.camera.position.toArray(),target:this.controls.target.toArray(),attachmentTargets:this.projectMounts(),
       reticleNdc:this.reticle&&this.aiming?new THREE.Box3().setFromObject(this.reticle,true).getCenter(new THREE.Vector3()).project(this.camera).toArray():null};
   }

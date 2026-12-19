@@ -13,6 +13,19 @@ export const weaponClasses = [
   {id:'shotgun',name:'Schrotflinten',weapons:['double']}
 ];
 export const classForWeapon = id => weaponClasses.find(group=>group.weapons.includes(id));
+export const upgrades = {
+  m4:{optic:{id:'rdo01',label:'RDO-01 Rotpunkt',short:'RDO-01'}},
+  p17:{
+    optic:{id:'r1',label:'R1 Rotpunkt',short:'R1',image:'assets/p17-einsatz/optic.webp'},
+    barrel:{id:'suppressor02',label:'Schalldämpfer',image:'assets/p17-einsatz/barrel.webp'},
+    ammo:{id:'extension02',label:'Magazinerweiterung',image:'assets/p17-einsatz/ammo.webp'}
+  }
+};
+export function weaponImage(weapon,attachments){
+  if(weapon.id!=='p17'||!attachments)return weapon.image;
+  const mask=['optic','barrel','ammo'].reduce((bits,key,i)=>bits|(attachments[key]===upgrades.p17[key].id?1<<i:0),0);
+  return mask?'assets/p17-einsatz/p17-'+mask+'.webp':weapon.image;
+}
 export const slots = [
   {id:'optic',name:'Visier',planned:'Weitere Visiere'},
   {id:'grip',name:'Griffstück',planned:'Alternative Griffstücke'},
@@ -43,7 +56,7 @@ export function planAttachmentChange(weaponId,current,field,value,replaceField=n
   const equipped=equippedAttachments(weaponId,current);
   if(replaceField&&(replaceField==='optic'? !current?.optic||current.optic==='standard':!equipped.includes(replaceField)))return {ok:false,reason:'Der gewählte Aufsatz ist nicht mehr belegt.'};
   if(replaceField&&(replaceField==='optic')!==(field==='optic'))return {ok:false,reason:'Das Visier hat einen eigenen Platz.'};
-  if(replaceField&&replaceField!==field&&equipped.includes(field))return {ok:false,reason:'Diese Kategorie ist bereits an einem anderen Platz belegt.'};
+  if(replaceField!==field&&equipped.includes(field)&&value!=='standard')return {ok:false,reason:'Diese Kategorie ist bereits an einem anderen Platz belegt.'};
   const attachments={...current};
   if(replaceField)attachments[replaceField]='standard';
   attachments[field]=value;
@@ -56,7 +69,9 @@ export function validLoadout(value) {
   // Normalize old category sets to this weapon's class policy. Only pistols
   // retain Trigger; other classes regain stock. Names, IDs and RDO survive.
   const attachments=defaults(value.weapon);
-  if (value.weapon==='m4' && value.attachments?.optic==='rdo01') attachments.optic='rdo01';
+  for(const [field,option] of Object.entries(upgrades[value.weapon]||{})){
+    if(value.attachments?.[field]===option.id)attachments[field]=option.id;
+  }
   for(const field of equippedAttachments(value.weapon,attachments).slice(attachmentLimit(value.weapon)))attachments[field]='standard';
   return {id:typeof value.id==='string' ? value.id.slice(0,100) : null,name:typeof value.name==='string' ? value.name.slice(0,40) : 'Klasse',weapon:value.weapon,attachments};
 }
