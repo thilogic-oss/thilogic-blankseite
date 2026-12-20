@@ -1,10 +1,11 @@
 {
   "id": "ppsh41",
-  "revision": 40,
+  "revision": 41,
   "label": "PPSh-41",
-  "role": "Static primary SMG game art for the Thilogic class editor",
-  "origin": "Commissioned, originally authored Blender geometry, UVs and procedural materials. Side profile, wood colour and hardware reviewed against photos of physical objects. No photo textures, third party meshes, game graphics, badges or inscription assets. No internal mechanism. Reuses project helpers.",
+  "role": "Primary SMG, standard curved magazine and an optional drum in the ammo slot. Static game art.",
+  "origin": "Original game art. New standard magazine and R40 drum. No photo textures, imported game models, logos, markings or functional parts.",
   "visualReferences": [
+    "https://commons.wikimedia.org/wiki/File:PPSh-41_with_box_magazine_1942_001.jpg",
     "https://commons.wikimedia.org/wiki/File:PPSh-41_from_soviet.jpg",
     "https://commons.wikimedia.org/wiki/File:Ppsh_41_berlin.jpg",
     "https://commons.wikimedia.org/wiki/File:Soviet_PPSH-41_SMG.jpg",
@@ -12,23 +13,27 @@
   ],
   "license": "LicenseRef-User-Commissioned",
   "sourceEvidence": {
-    "build.py": "5ad4e7afd27e9a56945ac400a97ebbcbcad14ddbfbae7bf92ecfa70b740a92c0",
+    "build.py": "2bb603772305cec57638a9d3c9576f32aa4ccc456da72a109dbf64c3b7c182b4",
     "case.py": "cb1583a303dad6af37199bfe2ebefba4ca0d94cccc37342add0e383aff0c6357",
     "contact.py": "36d0539250a689d1249ea618eaeef90ee6448e5e419d02a020cab9663cc39dd6",
     "curves.py": "1221e7eb4a93409d13533c81ea17f57806b6c54022cac6321f26398135738131",
     "drum.py": "11e816fa2bc0c9c40d29ff53bd5a339e91faca96f10eda48c972f635d66089c4",
-    "footer.py": "8fc38980117683f787c2b87ad2fe1fea99c460c7b3f17d35bb1058e152696dc3",
+    "export_option.py": "c9e5efbe58d1c4398ee38f7ad95a0580d1f9402d5ab88a9bf1e5dee424030dce",
+    "footer.py": "edbf36dae923d47188a2dccf742e451e95f26ce59ee559341514b01611e6a946",
     "hardware.py": "e7bb3fd6f659c9b644e0227b0ebb4da93ca779d324d5f05d15cb796d0d99873c",
     "header.py": "af1f9e5c00902d8fb2fd82c2837c702a9a35e10e5282e744abcd16bc3ac91a49",
     "mantle.py": "c5ffb6b540c1c5b4a9d7ebf8846ad5a3021d122f297767d9ac606d45d0001d57",
     "paint.py": "51b5a50f16424b74208262f1810026471df1e14717f458e204f8057d500849dd",
-    "PPSh41.blend": "56b49eb436b2efa629380e9567dc30b24e5a35d1095d54fa5d55a4a434b1303d",
-    "SPEC.md": "bd605368c8f061856c126b60368aaf9ac08f7b74fe446ac9d3408e47788d3074",
+    "PPSh41-Drum.blend": "48e8e55caf993c5485d2126fe131813a59e3c01ff9701f7cb701febd28130f6b",
+    "PPSh41-Varianten.blend": "b63b952003b10ba9160e4adfa200bf3fb753ae9e581d46cfebeb08a7f47e3f06",
+    "PPSh41.blend": "245bfd7bc5a9c7cca6dd5c6d16609ecb4085af40cf29b39cff58d99bcc857d95",
+    "SPEC.md": "57985668122a265bd6fd6f78f37900872964452cbc6a79c0dae1f03167537198",
+    "standard.py": "b97238c2b54229893f398d4881c24daae474be4fa20507da6b581a8666954189",
     "stock.py": "09da081d8d6b14989c8ccd2a7addbf9f282ee69bec0f0aaa041272f5bcee7213",
     "verify.py": "dbd46cde370f86e8e6ef577870e8cbcd57066f57b89d400056e60e243b253565"
   },
   "textures": {
-    "contact.png": "ec971dd7bce2d51b6e3e95e07d6186b185b39077620f8b4275fed08a62fe6880",
+    "contact.png": "d2b3209b7b03342244c0fd0617ea19fcc4db78f6e30b3e819ded69756f652af0",
     "fibre.png": "f147a49739a9a07a7e5e9fe53f8fa9e5d71844951ce8ceeffd66acfabe5e0faf",
     "honey.png": "2b8f5af142c92d6fcedf6ec78ecdbd54f09d4ce6dc3ab35e659694ebd4e3e420",
     "oxide.png": "3b8a67c928a6ef4bb714c61f8832ab981fb009cc06f051d3c3de6e1329af44c9",
@@ -38,10 +43,10 @@
   },
   "model": {
     "model": "ppsh41.glb",
-    "sha256": "4cbeef89a40b73aabd0f7ce4ffabff64c6bf590d48ec3bfc72986fc06df579ef",
-    "bytes": 7709884,
-    "triangles": 90676,
-    "meshes": 144,
+    "sha256": "a44e815ccd1a18d6f07ca451d2073ffc48fc2478fb664ecb3ed8e6d6ddc4cc7d",
+    "bytes": 6615752,
+    "triangles": 71008,
+    "meshes": 128,
     "materials": 10,
     "images": 7,
     "animations": 0,
@@ -49,9 +54,41 @@
     "embedded": true,
     "independentReimport": true
   },
+  "attachment": {
+    "model": "ppsh41-drum.glb",
+    "sha256": "cad90616ce43e55c7ce3c9cd7948b2b16841df0c064c3c03fe6924ba52b1658d",
+    "bytes": 2575908,
+    "triangles": 32516,
+    "meshes": 42,
+    "images": 2,
+    "animations": 0,
+    "finite": true,
+    "embedded": true,
+    "independentReimport": true,
+    "unchangedFixedMeshInventory": 102,
+    "previousDrumMeshInventory": 42,
+    "previous": "4cbeef89a40b73aabd0f7ce4ffabff64c6bf590d48ec3bfc72986fc06df579ef"
+  },
   "thumbnail": {
     "path": "ppsh41.webp",
-    "sha256": "34e00d4a3090516e214a1d5aa518cbd7c2e56864f014998383a03d1edaa1521d",
-    "sourceRenderSHA256": "5856afeea3ec800785bedebfa3871270c7b676aa13def3387bc9d6cc65b41a42"
+    "sha256": "ab6928e89bedce9f190b4e0771b714d65486b2e10d4049ef2cd39e3d77bc8f49",
+    "sourceRenderSHA256": "af96340e36493663f7159c93b016edb8d368dc21c2537bddf660aa4d69f46d03"
+  },
+  "images": {
+    "ppsh41.webp": {
+      "path": "ppsh41.webp",
+      "sha256": "ab6928e89bedce9f190b4e0771b714d65486b2e10d4049ef2cd39e3d77bc8f49",
+      "sourceRenderSHA256": "af96340e36493663f7159c93b016edb8d368dc21c2537bddf660aa4d69f46d03"
+    },
+    "ppsh41-drum.webp": {
+      "path": "ppsh41-drum.webp",
+      "sha256": "d28814fd9e89eb3f5534d01d11ed6980b642681744ec0ba31a690cb5a6bfbfef",
+      "sourceRenderSHA256": "7abbdf89cda012d9c23c9e6a01cf7c60703b63c5513f83db7b8fa34fb4bc8460"
+    },
+    "ppsh41-with-drum.webp": {
+      "path": "ppsh41-with-drum.webp",
+      "sha256": "34e00d4a3090516e214a1d5aa518cbd7c2e56864f014998383a03d1edaa1521d",
+      "sourceRenderSHA256": "5856afeea3ec800785bedebfa3871270c7b676aa13def3387bc9d6cc65b41a42"
+    }
   }
 }

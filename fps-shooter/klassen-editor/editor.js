@@ -1,8 +1,8 @@
-import {weapons,weaponClasses,classForWeapon,availableSlots,defaults,attachmentLimit,weaponAllowedInSlot,equippedAttachments,planAttachmentChange,upgrades,weaponImage,upgradeOptions,selectedUpgrade} from './data.js?v=40';
-import {weaponSlots,CLASS_STORE as STORE,CLASS_DRAFT as DRAFT,LEGACY_STORE,LEGACY_DRAFT,newClass,validClass} from './loadout.js?v=40';
-import {CLASS_BANK_STORE,CLASS_COUNT,createClassBank} from './class-bank.js?v=40';
+import {weapons,weaponClasses,classForWeapon,availableSlots,defaults,attachmentLimit,weaponAllowedInSlot,equippedAttachments,planAttachmentChange,upgrades,weaponImage,upgradeOptions,selectedUpgrade} from './data.js?v=41';
+import {weaponSlots,CLASS_STORE as STORE,CLASS_DRAFT as DRAFT,LEGACY_STORE,LEGACY_DRAFT,newClass,validClass} from './loadout.js?v=41';
+import {CLASS_BANK_STORE,CLASS_COUNT,createClassBank} from './class-bank.js?v=41';
 import {equipmentItems,equipmentSlots,equipmentFor} from './equipment.js?v=34';
-import {WeaponPreview} from './preview.js?v=39';
+import {WeaponPreview} from './preview.js?v=41';
 import {openPistolTest} from './p17-test.js?v=39';
 const $=id=>document.getElementById(id);
 let classLoadout=newClass(),activeWeaponSlot='primary',saved=[],picker=null;
@@ -294,7 +294,7 @@ function pickerContextMatches(context){
  if(context.kind==='equipment')return screen==='edit'&&picker?.kind==='equipment'&&context.slot===picker.slot&&context.owner===picker.owner&&activeEquipmentSlot===context.slot&&editingClassIndex===context.classIndex&&picker.classIndex===context.classIndex&&classLoadout.equipment[context.slot]===context.equippedItem;
  return screen==='edit'&&picker?.kind===context.kind&&editingClassIndex===context.classIndex&&picker.classIndex===context.classIndex&&picker.owner===context.owner&&picker.weapon===context.weapon&&picker.replaceField===context.replaceField&&picker.slotIndex===context.slotIndex&&picker.group===context.group&&selection(context.owner).weapon===context.weapon;
 }
-const wrapPartName=label=>label==='Magazinerweiterung'?'Magazin\u00aderweiterung':label;
+const wrapPartName=label=>label==='Trommelmagazin'?'Trommel\u00admagazin':label==='Magazinerweiterung'?'Magazin\u00aderweiterung':label;
 const weaponDetail=w=>w.capacity?w.category+' · '+w.capacity+' Schuss':w.category;
 function pickerDetail(title,status=''){
  $('picker-item-title').textContent=wrapPartName(title);$('picker-item-status').textContent=status;$('picker-item-status').hidden=!status;

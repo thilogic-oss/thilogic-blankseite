@@ -7,6 +7,7 @@ import {pistolLights,preparePistol,equipPistol} from './p17.js?v=28';
 // Refer to actual part groups or exported mount anchors. Fractions select a
 // position within the part's existing world bounds; no weapon geometry moves.
 const mountRules={
+  ppsh41:{ammo:['P41_Magazine']},
   m4:{optic:['PART_RearSight'],grip:['PART_Grip',[.24,.28,.5]],foregrip:['PART_Handguard'],stock:['ATT_Stock'],ammo:['PART_Magazine'],barrel:['SLOT_Suppressor','origin']},
   mp5:{optic:['PART_RearSight'],grip:['PART_Grip',[.20,.25,.5]],foregrip:['PART_Handguard'],stock:['ATT_Stock'],ammo:['PART_Magazine'],barrel:['SLOT_Suppressor','origin']},
   p17:{optic:['RearSight'],grip:['Grip panel | right'],trigger:['Trigger | rounded tapered cosmetic shoe'],ammo:['Magazine',[.5,.13,.5]],barrel:['Socket_Muzzle_Variant','origin']},
@@ -160,6 +161,7 @@ export class WeaponPreview {
     try{
       const loader=new GLTFLoader(),isPistol=weapon.id==='p17';
       const urls=isPistol?[weapon.model,'assets/p17-einsatz/parts.glb?v=25']:[weapon.model];
+      if(weapon.id==='ppsh41')urls.push(weapon.drumModel);
       const results=await Promise.allSettled(urls.map(url=>loader.loadAsync(url)));
       const failure=results.find(r=>r.status==='rejected');
       if(ticket!==this.request||failure){
@@ -168,7 +170,7 @@ export class WeaponPreview {
         return;
       }
       const root=results[0].value.scene;root.rotation.y=weapon.rotationY??-Math.PI/2;
-      if(isPistol)root.add(results[1].value.scene);
+      if(isPistol||weapon.id==='ppsh41')root.add(results[1].value.scene);
       this.lights.visible=!isPistol;this.pistolLights.visible=isPistol;
       this.scene.environmentRotation.y=isPistol ? .5 : 0;
       const nickel=weapon.id==='rv06';
@@ -203,6 +205,11 @@ export class WeaponPreview {
       const equipped=equipment.optic==='rdo01';this.optic.visible=equipped;this.reticle.visible=false;
       for(const name of ['PART_FrontSight','PART_RearSight']){const part=this.model.getObjectByName(name);if(part)part.visible=!equipped;}
     }
+    if(this.weapon?.id==='ppsh41'&&this.model){
+      const drum=equipment.ammo==='drum41';
+      this.model.getObjectByName('P41_Magazine').visible=!drum;
+      this.model.getObjectByName('P41_Drum').visible=drum;
+    }
     if(this.pistol)equipPistol(this.pistol,equipment);
     this.refreshMountPoints();this.draw();
   }
@@ -210,7 +217,7 @@ export class WeaponPreview {
     this.mountPoints={};if(!this.model)return;this.model.updateMatrixWorld(true);
     for(const [id,original] of Object.entries(mountRules[this.weapon.id]||{})){
       const part=this.pistol?.[id];
-      const rule=part?.visible?[part.name]:id==='optic'&&this.weapon.id==='m4'&&this.equipment.optic==='rdo01'?['ATT_Optic']:original;
+      const rule=this.weapon.id==='ppsh41'&&id==='ammo'&&this.equipment.ammo==='drum41'?['P41_Drum']:part?.visible?[part.name]:id==='optic'&&this.weapon.id==='m4'&&this.equipment.optic==='rdo01'?['ATT_Optic']:original;
       if(!rule)continue;const object=this.model.getObjectByName(rule[0])||this.model.getObjectByName(THREE.PropertyBinding.sanitizeNodeName(rule[0]));if(!object)continue;
       let world;
       if(rule[1]==='origin')world=object.getWorldPosition(new THREE.Vector3());
