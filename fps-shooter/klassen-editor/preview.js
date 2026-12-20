@@ -263,7 +263,7 @@ export class WeaponPreview {
   snapshot(){
     this.camera.updateMatrixWorld(true);const visible=[];this.model?.traverseVisible(n=>{if(n.isMesh)visible.push(n.name);});
     return {weapon:this.weapon?.id,modelLoaded:!!this.model,request:this.request,visibleMeshNames:visible,opticVisible:!!this.optic?.visible,reticleVisible:!!this.reticle?.visible,aiming:this.aiming,overview:this.overviewMode,inspect:this.inspecting,viewMode:this.aiming?'aim':this.inspecting?'inspect':this.overviewMode?'orbit':'edit',orbitEnabled:this.controls.enabled,fov:this.camera.fov,
-      ironVisible:this.pistol?this.pistol.irons.some(n=>n.visible):this.weapon?.id==='m4'?['PART_FrontSight','PART_RearSight'].some(n=>this.model?.getObjectByName(n)?.visible):null,
+      ironVisible:this.weapon?.id==='rv06'?!!this.model?.getObjectByName('RV06_Sights')?.visible:this.pistol?this.pistol.irons.some(n=>n.visible):this.weapon?.id==='m4'?['PART_FrontSight','PART_RearSight'].some(n=>this.model?.getObjectByName(n)?.visible):null,
       camera:this.camera.position.toArray(),target:this.controls.target.toArray(),attachmentTargets:this.projectMounts(),
       reticleNdc:this.reticle?.visible&&this.aiming?new THREE.Box3().setFromObject(this.reticle,true).getCenter(new THREE.Vector3()).project(this.camera).toArray():null};
   }

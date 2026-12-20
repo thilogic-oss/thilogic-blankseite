@@ -1,9 +1,9 @@
-import {weapons,weaponClasses,classForWeapon,availableSlots,defaults,attachmentLimit,weaponAllowedInSlot,equippedAttachments,planAttachmentChange,upgrades,weaponImage,upgradeOptions,selectedUpgrade} from './data.js?v=28';
-import {weaponSlots,CLASS_STORE as STORE,CLASS_DRAFT as DRAFT,LEGACY_STORE,LEGACY_DRAFT,newClass,validClass} from './loadout.js?v=34';
-import {CLASS_BANK_STORE,CLASS_COUNT,createClassBank} from './class-bank.js?v=34';
+import {weapons,weaponClasses,classForWeapon,availableSlots,defaults,attachmentLimit,weaponAllowedInSlot,equippedAttachments,planAttachmentChange,upgrades,weaponImage,upgradeOptions,selectedUpgrade} from './data.js?v=35';
+import {weaponSlots,CLASS_STORE as STORE,CLASS_DRAFT as DRAFT,LEGACY_STORE,LEGACY_DRAFT,newClass,validClass} from './loadout.js?v=35';
+import {CLASS_BANK_STORE,CLASS_COUNT,createClassBank} from './class-bank.js?v=35';
 import {equipmentItems,equipmentSlots,equipmentFor} from './equipment.js?v=34';
-import {WeaponPreview} from './preview.js?v=30';
-import {openPistolTest} from './p17-test.js?v=26';
+import {WeaponPreview} from './preview.js?v=35';
+import {openPistolTest} from './p17-test.js?v=35';
 const $=id=>document.getElementById(id);
 let classLoadout=newClass(),activeWeaponSlot='primary',saved=[],picker=null;
 let activeEquipmentSlot=null;
@@ -295,12 +295,13 @@ function pickerContextMatches(context){
  return screen==='edit'&&picker?.kind===context.kind&&editingClassIndex===context.classIndex&&picker.classIndex===context.classIndex&&picker.owner===context.owner&&picker.weapon===context.weapon&&picker.replaceField===context.replaceField&&picker.slotIndex===context.slotIndex&&picker.group===context.group&&selection(context.owner).weapon===context.weapon;
 }
 const wrapPartName=label=>label==='Magazinerweiterung'?'Magazin\u00aderweiterung':label;
+const weaponDetail=w=>w.capacity?w.category+' · '+w.capacity+' Schuss':w.category;
 function pickerDetail(title,status=''){
  $('picker-item-title').textContent=wrapPartName(title);$('picker-item-status').textContent=status;$('picker-item-status').hidden=!status;
 }
 function previewCandidate(context,id){
  if(!pickerContextMatches(context)||!weaponAllowedInSlot(id,context.owner)||picker.previewWeapon===id)return;
- picker.previewWeapon=id;const w=weapons.find(w=>w.id===id);pickerDetail(w.name,w.category);updateCaption();syncSelectedPreview();
+ picker.previewWeapon=id;const w=weapons.find(w=>w.id===id);pickerDetail(w.name,weaponDetail(w));updateCaption();syncSelectedPreview();
 }
 function renderChoices(){if(picker)renderPickerMenu();}
 function renderPickerMenu(){
@@ -324,7 +325,7 @@ function renderPickerMenu(){
    const inspect=()=>previewCandidate(context,candidate.id);button.addEventListener('pointerenter',inspect);button.addEventListener('focus',inspect);button.addEventListener('click',()=>{if(pickerContextMatches(context))chooseWeapon(context.classIndex,context.owner,candidate.id);});list.append(button);
   }
   list.onkeydown=e=>{if(!['ArrowUp','ArrowDown','Home','End'].includes(e.key))return;const buttons=[...list.querySelectorAll('button')],i=buttons.indexOf(document.activeElement);if(i<0)return;e.preventDefault();const next=e.key==='Home'?0:e.key==='End'?buttons.length-1:(i+(e.key==='ArrowDown'?1:-1)+buttons.length)%buttons.length;buttons[next].focus();};
-  const displayed=currentWeapon();pickerDetail(displayed.name,displayed.category);return;
+  const displayed=currentWeapon();pickerDetail(displayed.name,weaponDetail(displayed));return;
  }
  list.setAttribute('role','group');list.setAttribute('aria-label',optic?'Visiere':'Aufsätze');list.removeAttribute('aria-labelledby');
  // Candidates are detached from the class. Only the click handlers below commit a change.
@@ -395,13 +396,13 @@ function updatePartCaption(w,attachments){
  if(w){$('model-poster').src=weaponImage(w,attachments);$('model-poster').alt=w.name+'-Spielmodell';}else $('model-poster').hidden=true;
 }
 function updateCaption(){
- const w=currentAsset();$('weapon-title').textContent=w?.name||'Ohne';$('weapon-category').textContent=(w?.category||equipmentSlots.find(slot=>slot.id===activeEquipmentSlot)?.name||'').toLocaleUpperCase('de-DE');
+ const w=currentAsset();$('weapon-title').textContent=w?.name||'Ohne';$('weapon-category').textContent=((w?weaponDetail(w):'')||equipmentSlots.find(slot=>slot.id===activeEquipmentSlot)?.name||'').toLocaleUpperCase('de-DE');
  updatePartCaption(w,equipmentView()?null:displaySelection().attachments);
- $('aim-view').hidden=equipmentView();$('test-pistol').hidden=w?.id!=='p17';
+ $('aim-view').hidden=equipmentView();$('test-pistol').hidden=classForWeapon(w?.id)?.id!=='pistol';
  renderCatalog();
 }
 function updateViewUi(){
- $('test-pistol').disabled=!modelReady||!preview?.pistol;
+ $('test-pistol').disabled=!modelReady||!preview?.model||preview.weapon?.id!==currentAsset()?.id;
  const rotating=!!preview?.controls.enabled,aiming=!!preview?.aiming,panel=document.querySelector('.preview-panel');panel.classList.toggle('inspecting',rotating);panel.classList.toggle('aiming',aiming);
  for(const id of ['reset-view','flip-view']){$(id).hidden=aiming;$(id).disabled=!modelReady;}
  const sight=preview?.optic?.visible?'Rotpunkt':'Iron Sight';
@@ -457,7 +458,7 @@ function navigateBack(){
 }
 for(const slot of equipmentSlots)$(slot.id+'-equipment').addEventListener('click',()=>openEquipmentPicker(slot));
 $('test-pistol').addEventListener('click',()=>{
- if(!modelReady||currentAsset()?.id!=='p17'||!preview?.pistol)return;
+ if(!modelReady||!preview?.model||preview.weapon?.id!==currentAsset()?.id||classForWeapon(preview.weapon.id)?.id!=='pistol')return;
  leaveFreeView();openPistolTest(preview,displaySelection().attachments);
 });
 $('back-button').addEventListener('click',navigateBack);

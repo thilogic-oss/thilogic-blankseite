@@ -21,6 +21,8 @@
 .workbench-page .loadout-equipment-column .weapon-slot-card>img,
 .workbench-page .loadout-choice-weapon>img,.workbench-page .class-summary-art>img,
 .workbench-page .preview-weapon-tile>img{transform:scale(1.4);object-position:50% 50%}
+.workbench-page :is(.weapon-slot-card,.loadout-choice-weapon,.class-summary-art,.preview-weapon-tile)[data-weapon=rv06]>img,
+.workbench-page .picker-weapon-row[data-pick-weapon=rv06] img{object-fit:contain;object-position:center;transform:none}
 .workbench-page .loadout-equipment-column .weapon-slot-card[data-weapon=p17]>img,
 .workbench-page .loadout-choice-weapon[data-weapon=p17]>img,.workbench-page .class-summary-art[data-weapon=p17]>img,
 .workbench-page .preview-weapon-tile[data-weapon=p17]>img{transform:scale(1.08);object-position:50% 50%}

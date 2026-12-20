@@ -1,5 +1,6 @@
 // Editor-only game balance. The test owns its counters and never writes to the class bank.
-export function pistolProfile(a){
+export function pistolProfile(a,weapon){
+  if(weapon?.id==='rv06')return {auto:false,hands:1,size:weapon.capacity,reloadMs:1600,spread:1};
   return {
     auto:a.trigger==='holdTrigger',
     hands:a.akimbo==='akimbo'?2:1,
@@ -10,8 +11,8 @@ export function pistolProfile(a){
 }
 
 export class PistolTest {
-  constructor(attachments){
-    this.rules=pistolProfile(attachments);
+  constructor(attachments,weapon){
+    this.rules=pistolProfile(attachments,weapon);
     this.ammo=Array(this.rules.hands).fill(this.rules.size);
     this.shots=0;this.next=0;this.held=false;this.due=0;this.finish=0;
   }
@@ -49,8 +50,9 @@ function mountTest(preview){
   const {pistol,camera,controls}=preview;
   const saved={position:camera.position.clone(),target:controls.target.clone(),fov:camera.fov,near:camera.near,far:camera.far,enabled:controls.enabled,
     width:host.clientWidth,height:host.clientHeight};
-  const hands=[pistol.main];if(pistol.twin?.visible)hands.push(pistol.twin);
-  const rest=hands.map(h=>({position:h.position.clone(),rotation:h.rotation.clone()}));
+  const revolver=preview.weapon.id==='rv06';
+  const hands=[revolver?preview.model:pistol.main];if(pistol?.twin?.visible)hands.push(pistol.twin);
+  const rest=hands.map(h=>({position:h.position.clone(),rotation:h.rotation.clone(),scale:h.scale.clone()}));
   controls.enabled=false;
   host.inert=true;$('range-scene').append(host);
   let progress=0,recoil=0,which=0;
@@ -62,7 +64,11 @@ function mountTest(preview){
       const sign=i===0?1:-1,kick=which===i?recoil:0;
       const dip=Math.sin(progress*Math.PI);
       gun.position.set(.03*dip-.017*kick,.013-.135*dip+.016*kick,sign*.134*s);
-      if(pistol.pivot)gun.position.sub(gun.parent.position);
+      if(revolver){
+        // The studio prop uses arbitrary art units. Only adapt its temporary range pose.
+        gun.scale.setScalar(.078);
+        gun.position.x+=.048;gun.position.y+=.028;
+      }else if(pistol.pivot)gun.position.sub(gun.parent.position);
       gun.rotation.set(sign*(.065+.23*dip),sign*.32*s,-.035+.13*kick-.48*dip);
     });
     preview.draw();
@@ -72,7 +78,7 @@ function mountTest(preview){
     draw(p,k,h){progress=p;recoil=k;which=h;pose();},
     restore(){
       preview.testPose=null;host.inert=false;parent.insertBefore(host,next);
-      hands.forEach((gun,i)=>{gun.position.copy(rest[i].position);gun.rotation.copy(rest[i].rotation);});
+      hands.forEach((gun,i)=>{gun.position.copy(rest[i].position);gun.rotation.copy(rest[i].rotation);gun.scale.copy(rest[i].scale);});
       controls.enabled=saved.enabled;preview.resize();
       if(host.clientWidth===saved.width&&host.clientHeight===saved.height){
         camera.fov=saved.fov;camera.near=saved.near;camera.far=saved.far;
@@ -85,11 +91,12 @@ function mountTest(preview){
 
 export function openPistolTest(preview,attachments){
   const dialog=$('p17-test');if(dialog.open)return;
-  const session=new PistolTest(attachments),rules=session.rules;
+  const session=new PistolTest(attachments,preview.weapon),rules=session.rules;
   const reload=$('range-reload'),fire=$('range-fire'),target=$('range-target'),marks=$('range-marks');
   const label=reload.querySelector('span'),hud=$('range-counters');
   const abort=new AbortController(),on=(el,event,handler)=>el.addEventListener(event,handler,{signal:abort.signal});
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  $('range-weapon').textContent=preview.weapon.name;
   $('range-mode').textContent=[rules.hands===2?'Akimbo':'',rules.auto?'Dauerfeuer':'Einzelfeuer',rules.spread<1?'Laser':''].filter(Boolean).join(' · ');
   marks.replaceChildren();hud.replaceChildren();
   target.classList.toggle('with-laser',rules.spread<1);

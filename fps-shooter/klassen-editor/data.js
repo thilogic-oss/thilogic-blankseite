@@ -2,13 +2,14 @@ export const weapons = [
   {id:'m4',name:'M4',category:'Sturmgewehr',short:'STG',model:'assets/m4.glb',image:'assets/m4.webp?v=22',ironImage:'assets/optics/m4-iron.webp',standard:{optic:'Kimme und Korn',grip:'Standard-Griffstück',foregrip:'Standard-Handschutz',stock:'Standard-Schaft',ammo:'Standardmagazin',barrel:'Standardlauf'}},
   {id:'mp5',name:'MP5',category:'Maschinenpistole',short:'MP',model:'assets/mp5.glb',image:'assets/mp5.webp?v=22',standard:{optic:'Kimme und Korn',grip:'Standard-Griffstück',foregrip:'Standard-Handschutz',stock:'Standard-Schaft',ammo:'Standardmagazin',barrel:'Standardlauf'}},
   {id:'p17',name:'P17',category:'Pistole',short:'P',model:'assets/p17.glb',image:'assets/p17.webp?v=22',ironImage:'assets/optics/p17-iron.webp',rotationY:0,standard:{optic:'Kimme und Korn',grip:'Standard-Griffstück',trigger:'Standardabzug',akimbo:'Einzelpistole',laser:'Ohne Laser',ammo:'Standardmagazin',barrel:'Standardlauf'}},
+  {id:'rv06',name:'Revolver',category:'Pistole',short:'P',capacity:6,model:'assets/rv06.glb',image:'assets/rv06.webp',rotationY:0,standard:{optic:'Kimme und Korn',trigger:'Standardabzug',ammo:'Trommel'}},
   {id:'kar',name:'Kar',category:'Repetiergewehr',short:'REP',model:'assets/kar.glb',image:'assets/kar.webp?v=22',standard:{optic:'Kimme und Korn',grip:'Integriertes Griffstück',foregrip:'Standard-Vorderschaft',stock:'Holzschaft',ammo:'Standardmagazin',barrel:'Standardlauf'}},
   {id:'double',name:'Doppelflinte',category:'Schrotflinte',short:'SG',model:'assets/double.glb',image:'assets/double.webp?v=22',standard:{optic:'Kornschiene',grip:'Integriertes Griffstück',foregrip:'Standard-Vorderschaft',stock:'Holzschaft',ammo:'Standardmagazin',barrel:'Standard-Laufpaar'}}
 ];
 export const weaponClasses = [
   {id:'assault',name:'Sturmgewehre',weapons:['m4']},
   {id:'smg',name:'Maschinenpistolen',weapons:['mp5']},
-  {id:'pistol',name:'Pistolen',weapons:['p17']},
+  {id:'pistol',name:'Pistolen',weapons:['p17','rv06']},
   {id:'rifle',name:'Repetiergewehre',weapons:['kar']},
   {id:'shotgun',name:'Schrotflinten',weapons:['double']}
 ];

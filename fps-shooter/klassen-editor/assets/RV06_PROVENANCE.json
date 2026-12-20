@@ -1,0 +1,39 @@
+{
+  "id": "rv06",
+  "label": "Revolver",
+  "role": "Fictional six-shot secondary for the Thilogic class editor",
+  "origin": "New project-authored exterior. Model, surface patterns and thumbnail are original project artwork. Reuses in-project scene and export utilities from BG01. No third-party meshes, trademarks, photos, fonts, or generative media were supplied as design inputs.",
+  "editorPreviewOnly": true,
+  "sourceEvidence": {
+    "build.py": "e77c6dd699872f905db6b9b319bd10388d2130c844a92190abdadc2eebe303fb",
+    "footer.py": "c33c2d2978556ec0181e76c994d50b6bb2e97d47cc9f9717e9ddc7b3385e4893",
+    "header.py": "de136b51f1e73da74b402752d418832e66a916cee7706e2b070a7bcbb6c8d68b",
+    "paint.py": "968f7eff2c95b0e35d119d890f9bc93c340c83c346a7884489019edc032b8500",
+    "RV06_Revolver.blend": "9eb5ab9a4eadaaacd25e897382b538e0296cbfb683461f4351e4e246a251d6de",
+    "SPEC.md": "f1ab30c1af2847faed29ae03c508a769f9413729bad5768c0a0f2a9959f1127a",
+    "verify.py": "6bd09a729cb0d5a2b2a9bc440ebc1d647655ddb47b398683f46f9ddae9c1abbb"
+  },
+  "textures": {
+    "grain.png": "d3d6127b47f9c34f6d6cbe105a309f8074c502ea0b54f3261a97b5e42abad593",
+    "graphite.png": "3843ce0f31edba17fe01942ae7d81837f98c48b6b21ebef6c6405372c02ac619",
+    "steel.png": "a8accb8e859ee4715f52ccfddeeaa06f70bcb700eb661491611b6a2e93131ff0",
+    "walnut.png": "de1b4d904b88f7da429a50e83b037c70fefbf76b920c7606dc691cdd44e1ab41"
+  },
+  "model": {
+    "model": "rv06.glb",
+    "sha256": "04af9aa20a5cdbacec915008c3af580cc889c73b6a471c9ca4f5b5290c5982c8",
+    "bytes": 2860212,
+    "triangles": 69164,
+    "meshes": 96,
+    "materials": 9,
+    "images": 4,
+    "finite": true,
+    "embedded": true,
+    "independentReimport": true
+  },
+  "thumbnail": {
+    "path": "rv06.webp",
+    "sha256": "a5d36eab504c1a0d1bb37d8c9321a77681488a1c69e8b8aa6dccf62f2e96c857",
+    "sourceRenderSHA256": "5c130c35d7eb2588e7d0fed8f9a9b3afd5635637f3ad02aac7b6f5ad262a480f"
+  }
+}
