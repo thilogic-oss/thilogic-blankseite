@@ -1,39 +1,44 @@
 {
   "id": "rv06",
+  "revision": 36,
+  "referenceSHA256": "4a0d0cf1ccbac8a5560e8bd4074bf6fb8f17fae17bcc928d880f518e912edd42",
   "label": "Revolver",
   "role": "Fictional six-shot secondary for the Thilogic class editor",
-  "origin": "New project-authored exterior. Model, surface patterns and thumbnail are original project artwork. Reuses in-project scene and export utilities from BG01. No third-party meshes, trademarks, photos, fonts, or generative media were supplied as design inputs.",
+  "origin": "Original short nickel-finish game prop. A user-provided side photograph was consulted for visual styling and proportions. No photo textures, third-party meshes, brand emblems or external generation. Reference rights and exact historical identity unverified. Reference excluded from assets. Reuses RV06 project helpers.",
   "editorPreviewOnly": true,
   "sourceEvidence": {
-    "build.py": "e77c6dd699872f905db6b9b319bd10388d2130c844a92190abdadc2eebe303fb",
-    "footer.py": "c33c2d2978556ec0181e76c994d50b6bb2e97d47cc9f9717e9ddc7b3385e4893",
-    "header.py": "de136b51f1e73da74b402752d418832e66a916cee7706e2b070a7bcbb6c8d68b",
-    "paint.py": "968f7eff2c95b0e35d119d890f9bc93c340c83c346a7884489019edc032b8500",
-    "RV06_Revolver.blend": "9eb5ab9a4eadaaacd25e897382b538e0296cbfb683461f4351e4e246a251d6de",
-    "SPEC.md": "f1ab30c1af2847faed29ae03c508a769f9413729bad5768c0a0f2a9959f1127a",
+    "build.py": "5de2e6abfd02534270dfc6efd64ac37261990ded1850f792bb2f893297a46503",
+    "curves.py": "1221e7eb4a93409d13533c81ea17f57806b6c54022cac6321f26398135738131",
+    "footer.py": "9208dd5564af69be689f8187ea20afc51a676ac32fbc887332751cfe5951444e",
+    "header.py": "02c9550805b7c2758f5f701fb698d4f7a2f073e89aab6657103914a46872150d",
+    "paint.py": "df9ffdee158377e944201e5ff37ffe5fc545fa5e7bc367e4ccce2ff39bad4cd4",
+    "RV06_Nickel.blend": "dfe0ec28d595aec807675b7752052e10feb5dc48f8cc9f9c24c7c711d5748660",
+    "SPEC.md": "fa77c9f24fbbcf2cb7c14abbc4afe9559dad5cd35b50d6fe4030fbee34dc4bf6",
     "verify.py": "6bd09a729cb0d5a2b2a9bc440ebc1d647655ddb47b398683f46f9ddae9c1abbb"
   },
   "textures": {
-    "grain.png": "d3d6127b47f9c34f6d6cbe105a309f8074c502ea0b54f3261a97b5e42abad593",
-    "graphite.png": "3843ce0f31edba17fe01942ae7d81837f98c48b6b21ebef6c6405372c02ac619",
-    "steel.png": "a8accb8e859ee4715f52ccfddeeaa06f70bcb700eb661491611b6a2e93131ff0",
-    "walnut.png": "de1b4d904b88f7da429a50e83b037c70fefbf76b920c7606dc691cdd44e1ab41"
+    "check.png": "4fe1fa884987eb01b883394d5e2fddac1cb2ecd236ba6a06fb02e6363ed2ad98",
+    "crossnormal.png": "37abff52ffa6f48774153d799812aff43e031611dcb16ed3b270a22b2fc4b11e",
+    "grain.png": "c418273602716afd54e383e67d4ea79c83dc1351780c9c7eae00a3b39e030752",
+    "nickel.png": "350357f373a8f4ded004c2a78176f4cd40b26ca17ae0db302baedf142afa5a53",
+    "rough.png": "172fa33dbfdf9dfc288d448587ed04659ed491b3245d040efdc37319710495ac",
+    "walnut.png": "b5c63f8b8035bc69974a7c0e6ca11feea842e8919d6842f9cf17b4aeb54c1376"
   },
   "model": {
     "model": "rv06.glb",
-    "sha256": "04af9aa20a5cdbacec915008c3af580cc889c73b6a471c9ca4f5b5290c5982c8",
-    "bytes": 2860212,
-    "triangles": 69164,
-    "meshes": 96,
-    "materials": 9,
-    "images": 4,
+    "sha256": "0a1db4a4f6a255c200fb106d3d1abe2e1758bd972b4d16b1ec81d549079f731d",
+    "bytes": 4144896,
+    "triangles": 64384,
+    "meshes": 104,
+    "materials": 10,
+    "images": 6,
     "finite": true,
     "embedded": true,
     "independentReimport": true
   },
   "thumbnail": {
     "path": "rv06.webp",
-    "sha256": "a5d36eab504c1a0d1bb37d8c9321a77681488a1c69e8b8aa6dccf62f2e96c857",
-    "sourceRenderSHA256": "5c130c35d7eb2588e7d0fed8f9a9b3afd5635637f3ad02aac7b6f5ad262a480f"
+    "sha256": "dea0ab266c1ad052c0193277046d2751df77b193d29cea01f88e649a1e2d7c9a",
+    "sourceRenderSHA256": "e56e3452bd334c8d0b71bf5655f742128a91dba1d79183c8ff700994730dd6ef"
   }
 }
