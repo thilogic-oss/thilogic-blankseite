@@ -49,6 +49,30 @@ function ironPose(root){
   return pose;
 }
 
+// A small studio used only by the nickel revolver. The cards are reflected
+// in the PBR surfaces, never drawn as a background or baked into the artwork.
+function nickelStudio(renderer){
+  const scene=new THREE.Scene(),plane=new THREE.PlaneGeometry(1,1);
+  scene.background=new THREE.Color(.046,.052,.065);
+  const card=(x,y,z,w,h,roll,level,warmth=0)=>{
+    const tint=new THREE.Color(level*(1+warmth),level,level*(1-warmth));
+    const panel=new THREE.Mesh(plane,new THREE.MeshBasicMaterial({color:tint,side:THREE.DoubleSide}));
+    panel.position.set(x,y,z);panel.lookAt(0,0,0);panel.rotateZ(roll);
+    panel.scale.set(w,h,1);scene.add(panel);
+  };
+  for(const s of [-1,1]){
+    card(-1.64,.18,4*s,3.54,2.1,-.37*s,1.31,.011);
+    card(1.66,-.02,4*s,2.49,1.79,-.26*s,.36,-.043);
+    card(.15,1.92,3.8*s,9.5,1.36,-.078*s,4.38,-.035);
+    card(-.94,-2.36,3.8*s,8.35,.73,.041*s,1.62,.054);
+    card(4.5*s,.4,.22,3.3,4.17,.13,1.42,.022);
+  }
+  card(0,4,.1,8,2.7,.08,2.05,-.027);
+  const generator=new THREE.PMREMGenerator(renderer);
+  try{return generator.fromScene(scene,.018);}
+  finally{plane.dispose();scene.children.forEach(o=>o.material.dispose());generator.dispose();}
+}
+
 export class WeaponPreview {
   constructor(host,{onLoading,onReady,onError,onAimChange,onInspectChange,onFrame}) {
     this.host=host;this.events={onLoading,onReady,onError,onAimChange,onInspectChange,onFrame};this.mountPoints={};
@@ -147,13 +171,19 @@ export class WeaponPreview {
       if(isPistol)root.add(results[1].value.scene);
       this.lights.visible=!isPistol;this.pistolLights.visible=isPistol;
       this.scene.environmentRotation.y=isPistol ? .5 : 0;
+      const nickel=weapon.id==='rv06';
+      if(nickel)this.nickelEnvironment??=nickelStudio(this.renderer);
       this.renderer.toneMappingExposure=isPistol?1.23:1.35;
       root.traverse(n=>{
         if(!n.isMesh)return;
         const materials=Array.isArray(n.material)?n.material:[n.material];
         for(const m of materials){
+          if(nickel&&m.metalness>=.8){
+            m.envMap=this.nickelEnvironment.texture;
+            m.envMapIntensity=.77;
+          }
           if(m.name==='reticle_preview')m.toneMapped=false;
-          for(const value of Object.values(m))if(value?.isTexture)value.anisotropy=Math.min(this.renderer.capabilities.getMaxAnisotropy(),4);
+          for(const value of Object.values(m))if(value?.isTexture&&value!==this.nickelEnvironment?.texture)value.anisotropy=Math.min(this.renderer.capabilities.getMaxAnisotropy(),4);
         }
       });
       this.model=root;this.scene.add(root);root.updateMatrixWorld(true);
@@ -259,7 +289,7 @@ export class WeaponPreview {
     this.events.onAimChange(false);
     if(this.savedCamera&&(this.savedCamera.width!==this.host.clientWidth||this.savedCamera.height!==this.host.clientHeight))this.fit();
   }
-  disposeModel(root){const gs=new Set(),ms=new Set(),ts=new Set();root.traverse(n=>{if(!n.isMesh)return;gs.add(n.geometry);for(const m of Array.isArray(n.material)?n.material:[n.material]){ms.add(m);for(const v of Object.values(m))if(v?.isTexture)ts.add(v);}});for(const g of gs)g.dispose();for(const m of ms)m.dispose();for(const t of ts)t.dispose();}
+  disposeModel(root){const gs=new Set(),ms=new Set(),ts=new Set();root.traverse(n=>{if(!n.isMesh)return;gs.add(n.geometry);for(const m of Array.isArray(n.material)?n.material:[n.material]){ms.add(m);for(const v of Object.values(m))if(v?.isTexture&&v!==this.nickelEnvironment?.texture)ts.add(v);}});for(const g of gs)g.dispose();for(const m of ms)m.dispose();for(const t of ts)t.dispose();}
   snapshot(){
     this.camera.updateMatrixWorld(true);const visible=[];this.model?.traverseVisible(n=>{if(n.isMesh)visible.push(n.name);});
     return {weapon:this.weapon?.id,modelLoaded:!!this.model,request:this.request,visibleMeshNames:visible,opticVisible:!!this.optic?.visible,reticleVisible:!!this.reticle?.visible,aiming:this.aiming,overview:this.overviewMode,inspect:this.inspecting,viewMode:this.aiming?'aim':this.inspecting?'inspect':this.overviewMode?'orbit':'edit',orbitEnabled:this.controls.enabled,fov:this.camera.fov,
