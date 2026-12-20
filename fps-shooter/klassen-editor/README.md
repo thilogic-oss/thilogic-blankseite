@@ -1,5 +1,9 @@
 # Thilogic · FPS Shooter · Klassen Editor
 
+R33 returns to the class overview after selecting a sight, an attachment
+or "Ohne". Hover and keyboard focus only preview a choice. Disabled
+options leave the picker open. The active weapon stays in view.
+
 R32 previews eligible attachments and sights on hover or keyboard focus.
 Leaving the tile restores the equipped parts. Click or activate the tile
 to equip it. In the overview, click a row background or press 1 / 2 to
@@ -7,7 +11,7 @@ show the primary / secondary weapon without opening a picker.
 
 R31 keeps "Ohne" visible in the sight and attachment menus. An empty
 slot selects that tile, with the same persistent highlight as an installed
-part. Clicking it again keeps the current slot and menu open.
+part.
 
 R30 uses the unpainted factory sights of each model. The M4 sight
 view starts at the same close inspection position as the original
