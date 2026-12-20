@@ -235,8 +235,9 @@ function openPicker(owner,kind,field=null,slotIndex=0,trigger='tile'){
  leaveFreeView();previewWeaponSlot(owner);
  if(picker?.owner===owner&&picker.kind===kind&&picker.slotIndex===slotIndex){closePicker(true);return;}
  picker={classIndex:editingClassIndex,owner,kind,field,replaceField:field&&selection(owner).attachments[field]!=='standard'?field:null,slotIndex,trigger,weapon:selection(owner).weapon,group:classForWeapon(selection(owner).weapon).id};
+ picker.previewWeapon=picker.weapon;
  renderOverview();
- picker.previewWeapon=selection(owner).weapon;updateCaption();syncSelectedPreview(true);window.scrollTo(0,0);($('picker-options').querySelector('[aria-pressed=true]')||$('picker-options').querySelector('button'))?.focus({preventScroll:true});
+ updateCaption();syncSelectedPreview(true);window.scrollTo(0,0);($('picker-options').querySelector('[aria-pressed=true]')||$('picker-options').querySelector('button'))?.focus({preventScroll:true});
 }
 function closePicker(focus=false){
  const previous=picker;leaveFreeView();picker=null;if(previous?.kind==='equipment')activeEquipmentSlot=classLoadout.equipment.primary?'primary':null;renderOverview();updateCaption();syncSelectedPreview(true);
@@ -245,7 +246,8 @@ function closePicker(focus=false){
 }
 function displaySelection(){
  const actual=selection(activeWeaponSlot);
- if(picker?.kind==='weapon'&&picker.owner===activeWeaponSlot&&weaponAllowedInSlot(picker.previewWeapon,picker.owner))return {weapon:picker.previewWeapon,attachments:picker.previewWeapon===actual.weapon?actual.attachments:defaults(picker.previewWeapon)};
+ // Compare factory models in the weapon picker, even for the equipped weapon.
+ if(picker?.kind==='weapon'&&picker.owner===activeWeaponSlot&&weaponAllowedInSlot(picker.previewWeapon,picker.owner))return {weapon:picker.previewWeapon,attachments:defaults(picker.previewWeapon)};
  return actual;
 }
 function syncPickerLayout(){
@@ -289,7 +291,7 @@ function renderPickerMenu(){
   const members=groups.find(g=>g.id===picker.group)?.weapons||[];
   for(const candidate of weapons.filter(item=>members.includes(item.id)&&weaponAllowedInSlot(item.id,context.owner))){
    const button=element('button','picker-weapon-row');button.type='button';button.dataset.pickWeapon=candidate.id;button.setAttribute('aria-pressed',String(selected.weapon===candidate.id));button.setAttribute('aria-label',candidate.name);
-   const image=element('img');image.src=weaponImage(candidate,candidate.id===selected.weapon?selected.attachments:null);image.width=934;image.height=366;image.alt='';button.append(image,element('strong',null,candidate.name));
+   const image=element('img');image.src=weaponImage(candidate);image.width=934;image.height=366;image.alt='';button.append(image,element('strong',null,candidate.name));
    const inspect=()=>previewCandidate(context,candidate.id);button.addEventListener('pointerenter',inspect);button.addEventListener('focus',inspect);button.addEventListener('click',()=>{if(pickerContextMatches(context))chooseWeapon(context.classIndex,context.owner,candidate.id);});list.append(button);
   }
   list.onkeydown=e=>{if(!['ArrowUp','ArrowDown','Home','End'].includes(e.key))return;const buttons=[...list.querySelectorAll('button')],i=buttons.indexOf(document.activeElement);if(i<0)return;e.preventDefault();const next=e.key==='Home'?0:e.key==='End'?buttons.length-1:(i+(e.key==='ArrowDown'?1:-1)+buttons.length)%buttons.length;buttons[next].focus();};

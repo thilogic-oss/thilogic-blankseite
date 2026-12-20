@@ -1,5 +1,10 @@
 # Thilogic · FPS Shooter · Klassen Editor
 
+R27 shows the base model for every entry in the weapon picker, including
+the current weapon. Its thumbnail, loading image, 3D view and pistol test
+use the factory configuration. Returning to the loadout or picking the
+same weapon restores the equipped setup, including the paired P17.
+
 R26 replaces the split Akimbo preview with a single scene and one orbit
 target. The P17 pair sits on opposite sides of its shared origin, parallel
 and level. Turning the camera around the pair now gives real perspective
