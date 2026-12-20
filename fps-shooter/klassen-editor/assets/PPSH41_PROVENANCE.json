@@ -1,0 +1,57 @@
+{
+  "id": "ppsh41",
+  "revision": 40,
+  "label": "PPSh-41",
+  "role": "Static primary SMG game art for the Thilogic class editor",
+  "origin": "Commissioned, originally authored Blender geometry, UVs and procedural materials. Side profile, wood colour and hardware reviewed against photos of physical objects. No photo textures, third party meshes, game graphics, badges or inscription assets. No internal mechanism. Reuses project helpers.",
+  "visualReferences": [
+    "https://commons.wikimedia.org/wiki/File:PPSh-41_from_soviet.jpg",
+    "https://commons.wikimedia.org/wiki/File:Ppsh_41_berlin.jpg",
+    "https://commons.wikimedia.org/wiki/File:Soviet_PPSH-41_SMG.jpg",
+    "https://commons.wikimedia.org/wiki/File:Soviet_machine_gun_PPSh-41_right_side.jpg"
+  ],
+  "license": "LicenseRef-User-Commissioned",
+  "sourceEvidence": {
+    "build.py": "5ad4e7afd27e9a56945ac400a97ebbcbcad14ddbfbae7bf92ecfa70b740a92c0",
+    "case.py": "cb1583a303dad6af37199bfe2ebefba4ca0d94cccc37342add0e383aff0c6357",
+    "contact.py": "36d0539250a689d1249ea618eaeef90ee6448e5e419d02a020cab9663cc39dd6",
+    "curves.py": "1221e7eb4a93409d13533c81ea17f57806b6c54022cac6321f26398135738131",
+    "drum.py": "11e816fa2bc0c9c40d29ff53bd5a339e91faca96f10eda48c972f635d66089c4",
+    "footer.py": "8fc38980117683f787c2b87ad2fe1fea99c460c7b3f17d35bb1058e152696dc3",
+    "hardware.py": "e7bb3fd6f659c9b644e0227b0ebb4da93ca779d324d5f05d15cb796d0d99873c",
+    "header.py": "af1f9e5c00902d8fb2fd82c2837c702a9a35e10e5282e744abcd16bc3ac91a49",
+    "mantle.py": "c5ffb6b540c1c5b4a9d7ebf8846ad5a3021d122f297767d9ac606d45d0001d57",
+    "paint.py": "51b5a50f16424b74208262f1810026471df1e14717f458e204f8057d500849dd",
+    "PPSh41.blend": "56b49eb436b2efa629380e9567dc30b24e5a35d1095d54fa5d55a4a434b1303d",
+    "SPEC.md": "bd605368c8f061856c126b60368aaf9ac08f7b74fe446ac9d3408e47788d3074",
+    "stock.py": "09da081d8d6b14989c8ccd2a7addbf9f282ee69bec0f0aaa041272f5bcee7213",
+    "verify.py": "dbd46cde370f86e8e6ef577870e8cbcd57066f57b89d400056e60e243b253565"
+  },
+  "textures": {
+    "contact.png": "ec971dd7bce2d51b6e3e95e07d6186b185b39077620f8b4275fed08a62fe6880",
+    "fibre.png": "f147a49739a9a07a7e5e9fe53f8fa9e5d71844951ce8ceeffd66acfabe5e0faf",
+    "honey.png": "2b8f5af142c92d6fcedf6ec78ecdbd54f09d4ce6dc3ab35e659694ebd4e3e420",
+    "oxide.png": "3b8a67c928a6ef4bb714c61f8832ab981fb009cc06f051d3c3de6e1329af44c9",
+    "rolled.png": "e6297297d69622958bfcc4d09a3b456ad3062c2e3147c537513684c75b265307",
+    "satin.png": "bd5beab3dab5d7ccefdf946fe5cb9c54ff75241540cf70dbab5bd5734afa979d",
+    "varnish.png": "0d9f4dd5d8a65b9ece86baeaef6f0842d7bb8e463a74e28f07c0f94bef2db43b"
+  },
+  "model": {
+    "model": "ppsh41.glb",
+    "sha256": "4cbeef89a40b73aabd0f7ce4ffabff64c6bf590d48ec3bfc72986fc06df579ef",
+    "bytes": 7709884,
+    "triangles": 90676,
+    "meshes": 144,
+    "materials": 10,
+    "images": 7,
+    "animations": 0,
+    "finite": true,
+    "embedded": true,
+    "independentReimport": true
+  },
+  "thumbnail": {
+    "path": "ppsh41.webp",
+    "sha256": "34e00d4a3090516e214a1d5aa518cbd7c2e56864f014998383a03d1edaa1521d",
+    "sourceRenderSHA256": "5856afeea3ec800785bedebfa3871270c7b676aa13def3387bc9d6cc65b41a42"
+  }
+}
