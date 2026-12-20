@@ -1,26 +1,27 @@
 {
   "id": "rv06",
-  "revision": 38,
+  "revision": 39,
   "referenceSHA256": "4a0d0cf1ccbac8a5560e8bd4074bf6fb8f17fae17bcc928d880f518e912edd42",
   "label": "Revolver",
   "role": "Fictional six-shot secondary for the Thilogic class editor",
-  "origin": "RV06 R37 nickel finish retained. R38 curved animated cosmetic trigger and a separate recess under the frame. A user-provided side photograph was consulted for visual styling and proportions. No photo textures, third-party meshes, brand emblems or external generation. Reference rights and exact historical identity unverified. Reference excluded from assets. Reuses RV06 project helpers.",
+  "origin": "RV06 R39 static artwork. The slimmer curved trigger is visible through a recessed opening in the lower frame. Retains the R37 nickel finish and walnut grip. No animation tracks, control scripts or interactive trigger. A user-provided side photograph was consulted for visual styling and proportions. No photo textures, third-party meshes, brand emblems or external generation. Reference rights and exact historical identity unverified. Reference excluded from assets. Reuses RV06 project helpers.",
   "editorPreviewOnly": true,
   "sourceEvidence": {
-    "build.py": "3e555bf3074862c883300f7abea2e258cc9d04e896e6d915621ffe65fb3ec051",
+    "build.py": "a5e6a803d5d284dc186a32c9343aa065fde359beb7a5e0d626a1cfd4795bed24",
     "contact.py": "6dfc16cf4c5e909b0abee8641bf41b6ee2c3ec8c2dedb0055586336c98a53c36",
     "curves.py": "1221e7eb4a93409d13533c81ea17f57806b6c54022cac6321f26398135738131",
-    "footer.py": "6d5dfe8c8524dcc7931f8dc78429c813170d5cc77a4922db941788a1e8ea9cd1",
+    "footer.py": "3416c66d02d277903773a0e3a483b654ec72034705032dcb9ebfd33b7f925ac6",
     "header.py": "5a21bd65386223404704560cbe2655eebf2f83ca0b46030206be0b5c9f61b600",
     "paint.py": "76614010e663b4bb68aaab6a267453b9eea46b3c47c456a1e11cedf06dc48634",
-    "RV06_Nickel.blend": "456a9af504716e2ea7c9b86a0ae92314a95e5f23858377d322029873e2d93b08",
-    "SPEC.md": "93372898e46ffc86726ff84ff5726ae46ad731509b5be456f7d8f10195ad3042",
-    "trigger.py": "73dfec4674b5b1c51a6fa48f2a83f844236815fbddd7415f1ec2b1c9a07cbc4d",
-    "verify.py": "6bd09a729cb0d5a2b2a9bc440ebc1d647655ddb47b398683f46f9ddae9c1abbb"
+    "RV06_Nickel.blend": "26316bac92eaa9971f6c5e2a0f7590d8f736a629674a3407cff3f1ccd5165ff5",
+    "SPEC.md": "dc2e5cb62f9900e3ed145d6ee2eb4e053c88f3fa326fc24698ab9b25e215b344",
+    "trigger.py": "c97709bb7b6326f1c1c44cce94b116a7cb3f72d9110c4ceccbb74bef5e56ccc6",
+    "verify.py": "4bdafb0b0752445d331daa86a431f56367087fa2ed518fb39de4860dcc6851e9",
+    "web.py": "9c1e50fbc064cfade642c8e0fe86cbd9ce73f405a86190376f48ac46e59548b6"
   },
   "textures": {
     "check.png": "4fe1fa884987eb01b883394d5e2fddac1cb2ecd236ba6a06fb02e6363ed2ad98",
-    "contact.png": "8e26bca94f108ce1f9c86104e962045e262f6cdec2dabf2306a13a10f8d687ec",
+    "contact.png": "6693fa14bcec71946a6c09c6f07a7b494073e7d952707f5f2fc4427456b7b47c",
     "crossnormal.png": "37abff52ffa6f48774153d799812aff43e031611dcb16ed3b270a22b2fc4b11e",
     "grain.png": "c418273602716afd54e383e67d4ea79c83dc1351780c9c7eae00a3b39e030752",
     "nickel.png": "1cd3e3ae408a3a5c066e2a7a6c523a9a5ec7092ddd2f8217abe66eb50fac95c5",
@@ -30,19 +31,20 @@
   },
   "model": {
     "model": "rv06.glb",
-    "sha256": "299c35a1b633c358a0b86b0c382f9db8c4c6f95387780aa62ba493ad796cb829",
-    "bytes": 5499348,
-    "triangles": 69392,
-    "meshes": 108,
+    "sha256": "cb030d3eb65dccd00c21ead1feecf24b89d1eb691163a01008289737c5806568",
+    "bytes": 5457748,
+    "triangles": 68656,
+    "meshes": 105,
     "materials": 11,
     "images": 8,
+    "animations": 0,
     "finite": true,
     "embedded": true,
     "independentReimport": true
   },
   "thumbnail": {
     "path": "rv06.webp",
-    "sha256": "2e4d8aab82a4277af779523b8fc5a3cd1008494a9176325fe4f9a73c3f764f37",
-    "sourceRenderSHA256": "87ea45d5ca0a863eb1a1e6ab6d6c3bd6ec56cf7acafe01bbb2a7b49b31a185cb"
+    "sha256": "b12da5d01cb6e5999c5c4e5ab9f4e9a7cc30969d7ba814b690793d758557cb5f",
+    "sourceRenderSHA256": "fe3a49c1b90b84d8e210cc986151527bf131f98346db0f38e42d06248274efed"
   }
 }
