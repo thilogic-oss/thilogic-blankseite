@@ -20,7 +20,7 @@
 .editing-class #back-to-classes{font-size:16px;min-height:30px;padding:4px 10px}
 .editing-class #loadout-overview .loadout-layout{grid-template-columns:450px minmax(0,1fr);gap:18px}
 .editing-class .weapon-slots{display:flex;flex-direction:column;gap:12px}
-.editing-class .loadout-weapon-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));column-gap:7px;row-gap:6px;padding:10px;border-radius:4px}
+.editing-class .loadout-weapon-row{cursor:pointer;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));column-gap:7px;row-gap:6px;padding:10px;border-radius:4px}
 .editing-class .loadout-row-heading{grid-column:1/span 2;grid-row:1;margin:0;gap:4px;min-height:23px}
 .editing-class .loadout-row-heading h3{font-size:19px;line-height:23px;font-weight:400;letter-spacing:.35px;text-transform:uppercase}
 .editing-class .loadout-preview-button{display:grid;place-items:center;min-height:23px;width:24px;padding:2px;border:0;background:transparent}

@@ -1,5 +1,10 @@
 # Thilogic · FPS Shooter · Klassen Editor
 
+R32 previews eligible attachments and sights on hover or keyboard focus.
+Leaving the tile restores the equipped parts. Click or activate the tile
+to equip it. In the overview, click a row background or press 1 / 2 to
+show the primary / secondary weapon without opening a picker.
+
 R31 keeps "Ohne" visible in the sight and attachment menus. An empty
 slot selects that tile, with the same persistent highlight as an installed
 part. Clicking it again keeps the current slot and menu open.
