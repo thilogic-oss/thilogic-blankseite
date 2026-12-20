@@ -1,5 +1,9 @@
 # Thilogic · FPS Shooter · Klassen Editor
 
+R31 keeps "Ohne" visible in the sight and attachment menus. An empty
+slot selects that tile, with the same persistent highlight as an installed
+part. Clicking it again keeps the current slot and menu open.
+
 R30 uses the unpainted factory sights of each model. The M4 sight
 view starts at the same close inspection position as the original
 model viewer. Zoom changes the camera field of view. The optic picker

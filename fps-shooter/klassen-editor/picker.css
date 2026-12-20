@@ -18,8 +18,8 @@
 .picker-attachment-tile>strong{position:absolute;bottom:9px;left:9px;right:9px;text-align:left;font:400 18px/1.1 var(--game-ui-font)}
 .picker-attachment-tile[aria-disabled=true]{background:#1e271d;color:#9aa68e}
 .picker-attachment-tile[aria-disabled=true]>svg{opacity:.55}
+.picker-attachment-tile:hover,.picker-attachment-tile:focus-visible{border-color:#9aa68e;background:#303928}
 .picker-attachment-tile[aria-pressed=true]{border-color:var(--gold);background:#353c27;box-shadow:inset 0 3px var(--gold),inset 0 -3px var(--gold)}
-.picker-attachment-tile:hover,.picker-attachment-tile:focus-visible,.picker-attachment-tile.menu-focused{border-color:var(--gold);background:#303928;box-shadow:inset 0 2px var(--gold)}
 .picker-lock{position:absolute;top:8px;right:8px;display:block;color:#aab39e}
 .picker-lock svg{width:19px;height:19px}
 .picker-weapon-list{display:flex;flex-direction:column;gap:7px}
@@ -28,7 +28,7 @@
 .picker-weapon-row[data-pick-weapon=p17] img{object-fit:cover;object-position:50% 50%}
 .picker-weapon-row strong{font:400 25px/1.1 var(--game-ui-font);overflow-wrap:anywhere;letter-spacing:.3px}
 .picker-weapon-row[aria-pressed=true]{border-color:var(--gold);background:#353c27;box-shadow:inset 0 3px var(--gold),inset 0 -3px var(--gold)}
-.picker-weapon-row[aria-pressed=true]:after{content:"✓";position:absolute;top:9px;right:10px;color:var(--gold);font:600 19px/1 var(--game-ui-font)}
+.picker-attachment-tile[aria-pressed=true]:after,.picker-weapon-row[aria-pressed=true]:after{content:"✓";position:absolute;top:9px;right:10px;color:var(--gold);font:600 19px/1 var(--game-ui-font)}
 .picker-weapon-row:hover,.picker-weapon-row:focus-visible{border-color:var(--gold);background:#303928}
 #picker-preview-host{position:relative;min-width:0}
 #picker-preview-host .loadout-preview-host{position:static;width:100%;min-width:0}

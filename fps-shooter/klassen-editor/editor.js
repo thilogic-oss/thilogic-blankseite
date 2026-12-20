@@ -307,25 +307,27 @@ function renderPickerMenu(){
   const displayed=currentWeapon();pickerDetail(displayed.name,displayed.category);return;
  }
  list.setAttribute('role','group');list.setAttribute('aria-label',optic?'Visiere':'Aufsätze');list.removeAttribute('aria-labelledby');
- const entries=[];
- if(context.replaceField)entries.push({key:'empty',field:null,value:null,label:'Ohne',empty:true,disabled:false,selected:false});
+ const entries=[{field:null,value:null,label:'Ohne',empty:true,disabled:false,selected:!context.replaceField}];
  for(const field of availableSlots(w.id).filter(s=>optic?s.id==='optic':s.id!=='optic')){
   for(const option of upgradeOptions(w.id,field.id)){
    const proposal=planAttachmentChange(w.id,selected.attachments,field.id,option.id,context.replaceField);
-   entries.push({key:field.id+':'+option.id,field:field.id,value:option.id,label:option.label,disabled:!proposal.ok,status:!proposal.ok?'Bereits belegt':option.effect||'',selected:selected.attachments[field.id]===option.id&&(optic||context.replaceField===field.id)});
+   entries.push({field:field.id,value:option.id,label:option.label,disabled:!proposal.ok,status:!proposal.ok?'Bereits belegt':option.effect||'',selected:selected.attachments[field.id]===option.id&&(optic||context.replaceField===field.id)});
   }
  }
+ const activeEntry=entries.find(entry=>entry.selected)||entries[0];
+ const describe=entry=>pickerDetail(entry.label,entry.status||(entry.selected&&!entry.empty?'Ausgerüstet':''));
  for(const entry of entries){
   const button=element('button','picker-attachment-tile');button.type='button';button.dataset.menuField=entry.field||'empty';button.dataset.choiceValue=entry.value||'empty';button.setAttribute('aria-disabled',String(entry.disabled));button.setAttribute('aria-pressed',String(entry.selected));
   if(entry.empty)button.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>';
   else attachmentArtwork(button,w.id,entry.field,entry.value);
   if(entry.disabled){const lock=element('span','picker-lock');lock.setAttribute('aria-hidden','true');lock.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5" y="10" width="14" height="11" rx="1"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>';button.append(lock);}
   button.append(element('strong',null,wrapPartName(entry.label)));
-  const inspect=()=>{if(!pickerContextMatches(context))return;picker.menuFocus=entry.key;for(const item of list.children)item.classList.toggle('menu-focused',item===button);pickerDetail(entry.label,entry.status||(entry.selected?'Ausgerüstet':''));};
+  const inspect=()=>{if(pickerContextMatches(context))describe(entry);};
   button.addEventListener('pointerenter',inspect);button.addEventListener('focus',inspect);
-  button.addEventListener('click',()=>{if(!pickerContextMatches(context))return;inspect();if(entry.disabled)return;if(entry.empty){removeAttachment(context.classIndex,context.owner,context.weapon,context.replaceField);return;}picker.field=entry.field;chooseAttachment(context.classIndex,context.owner,context.weapon,context.replaceField,entry.field,entry.value);});list.append(button);
+  button.addEventListener('pointerleave',()=>{if(pickerContextMatches(context)&&!button.matches(':focus-visible'))describe(activeEntry);});
+  button.addEventListener('click',()=>{if(!pickerContextMatches(context))return;inspect();if(entry.disabled)return;if(entry.empty){if(context.replaceField)removeAttachment(context.classIndex,context.owner,context.weapon,context.replaceField);return;}picker.field=entry.field;chooseAttachment(context.classIndex,context.owner,context.weapon,context.replaceField,entry.field,entry.value);});list.append(button);
  }
- const entry=entries.find(e=>e.key===picker.menuFocus)||entries.find(e=>e.selected)||entries[0];if(entry)pickerDetail(entry.label,entry.status||(entry.selected?'Ausgerüstet':''));
+ describe(activeEntry);
  list.onkeydown=e=>{if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(e.key))return;const buttons=[...list.querySelectorAll('button')],i=buttons.indexOf(document.activeElement);if(i<0)return;e.preventDefault();const cols=getComputedStyle(list).gridTemplateColumns.split(' ').length,delta=e.key==='ArrowLeft'?-1:e.key==='ArrowRight'?1:e.key==='ArrowUp'?-cols:cols,next=e.key==='Home'?0:e.key==='End'?buttons.length-1:(i+delta+buttons.length)%buttons.length;buttons[next].focus();};
 }
 function changePickerClass(id){
@@ -343,7 +345,7 @@ function removeAttachment(expectedClass,owner,expectedWeapon,field){
  if(screen!=='edit'||editingClassIndex!==expectedClass||picker?.classIndex!==expectedClass||picker.owner!==owner||picker.replaceField!==field||selection(owner).weapon!==expectedWeapon)return;
  const change=planAttachmentChange(expectedWeapon,selection(owner).attachments,field,'standard',field);
  if(!change.ok){toast(change.reason);return;}
- leaveFreeView();selection(owner).attachments=change.attachments;activeWeaponSlot=owner;picker.replaceField=null;picker.field=field==='optic'?'optic':null;picker.slotIndex=field==='optic'?'optic':change.count;renderOverview();updateCaption();syncSelectedPreview();dirty();$('picker-options').querySelector('button[aria-disabled="false"]')?.focus({preventScroll:true});
+ leaveFreeView();selection(owner).attachments=change.attachments;activeWeaponSlot=owner;picker.replaceField=null;picker.field=field==='optic'?'optic':null;picker.slotIndex=field==='optic'?'optic':change.count;renderOverview();updateCaption();syncSelectedPreview();dirty();focusMenuChoice('empty','empty');
 }
 function chooseWeapon(expectedClass,owner,id){
  if(screen!=='edit'||editingClassIndex!==expectedClass||picker?.classIndex!==expectedClass||picker.owner!==owner||picker.kind!=='weapon'||!weaponAllowedInSlot(id,owner)||!weaponClasses.find(c=>c.id===picker.group)?.weapons.includes(id))return;
