@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {ppshSightFov,ppshSightPose} from './ppsh-sight.js?v=42';
+import {ironSightFov,ppshSightPose} from './ppsh-sight.js?v=43';
 import {OrbitControls} from './assets/vendor/OrbitControls.js';
 import {GLTFLoader} from './assets/vendor/GLTFLoader.js';
 import {RoomEnvironment} from './assets/vendor/RoomEnvironment.js';
@@ -18,9 +18,19 @@ const mountRules={
 
 const DEFAULT_SIDE=-1;
 
-// Use the original model's sight line, including the offset of the main
-// pistol in a paired loadout. The double barrel has a bead and no rear sight.
-function ironPose(root,aspect){
+// Pull back by a fraction of each model's authored eye-to-target distance.
+// The M4 uses its full exported eye distance. Keep the rear support behind
+// the near plane as in the original close-up, even at the widest zoom.
+const ironViews={
+  m4:    {fov:22,lift:.052,near:.053},
+  mp5:   {fov:31,back:.31},
+  p17:   {fov:8.5,back:.095},
+  rv06:  {fov:21,back:.075},
+  kar:   {fov:14.5,back:.075},
+  double:{fov:23,back:.08,lift:.005}
+};
+
+function ironPose(root,id,aspect){
   let pose;
   root.traverseVisible(node=>{
     if(pose)return;
@@ -33,24 +43,11 @@ function ironPose(root,aspect){
       pose=ppshSightPose(node,position,target,aspect);
       return;
     }
-    const rear=root.getObjectByName('PART_RearSight')??root.getObjectByName('RearSight');
-    let fov=16;
-    if(rear&&node.name==='M4_GameAsset'){
-      // Reuse the standalone M4 viewer's close view along the built-in
-      // sight line. The rear support stays behind the inspection camera.
-      const forward=target.clone().sub(position).normalize();
-      const rearOffset=rear.getWorldPosition(new THREE.Vector3()).sub(position).dot(forward);
-      position.addScaledVector(forward,rearOffset+.00682);
-    }else if(rear){
-      const box=new THREE.Box3().setFromObject(rear,true);
-      const direction=target.clone().sub(position).normalize();
-      const width=box.max.z-box.min.z;
-      const distance=box.getCenter(new THREE.Vector3()).sub(position).dot(direction);
-      const desired=Math.max(width*3.1,distance);
-      position.addScaledVector(direction,distance-desired);
-      fov=THREE.MathUtils.radToDeg(2*Math.atan(width/(2*desired*.60)));
-    }
-    pose={position,target,fov};
+    const {back=0,lift=0,fov=25,near}=ironViews[id]??{};
+    const reach=position.distanceTo(target);
+    position.lerp(target,-back);
+    position.y+=lift*reach;
+    pose={position,target,fov:ironSightFov(aspect,fov),near};
   });
   return pose;
 }
@@ -151,9 +148,9 @@ export class WeaponPreview {
     }
   }
   resize(){const w=Math.max(this.host.clientWidth,1),h=Math.max(this.host.clientHeight,1);this.renderer.setSize(w,h);this.camera.aspect=w/h;
-    if(this.aiming&&this.weapon?.id==='ppsh41'){
+    if(this.aiming&&!this.reticle?.visible){
       const zoom=this.camera.fov/this.sightFov;
-      this.sightFov=ppshSightFov(this.camera.aspect);
+      this.sightFov=ironSightFov(this.camera.aspect,ironViews[this.weapon.id]?.fov);
       this.zoomSight(this.sightFov*zoom);
       return;
     }
@@ -273,11 +270,11 @@ export class WeaponPreview {
     if(!this.model)return;
     this.setInspecting(false);
     const dot=this.optic?.visible&&!!this.reticle;
-    let target,position,fov;
+    let target,position,fov,near;
     if(!dot){
-      const pose=ironPose(this.model,this.camera.aspect);
+      const pose=ironPose(this.model,this.weapon.id,this.camera.aspect);
       if(!pose)return;
-      ({position,target,fov}=pose);
+      ({position,target,fov,near}=pose);
     }else if(this.pistol){
       target=this.reticle.getWorldPosition(new THREE.Vector3());
       position=target.clone().add(new THREE.Vector3(-.111,0,0));fov=29;
@@ -298,7 +295,7 @@ export class WeaponPreview {
     this.savedCamera={position:this.camera.position.clone(),target:this.controls.target.clone(),fov:this.camera.fov,near:this.camera.near,far:this.camera.far,width:this.host.clientWidth,height:this.host.clientHeight};
     this.sightFov=fov;
     this.camera.position.copy(position);
-    this.controls.target.copy(target);this.camera.fov=fov;this.camera.near=.0005;this.camera.updateProjectionMatrix();this.camera.lookAt(target);
+    this.controls.target.copy(target);this.camera.fov=fov;this.camera.near=near??.0005;this.camera.updateProjectionMatrix();this.camera.lookAt(target);
     if(dot)this.reticle.visible=true;
     this.aiming=true;this.applyInteractionLock();this.events.onAimChange(true);this.draw();
   }

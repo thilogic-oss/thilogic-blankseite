@@ -1,8 +1,11 @@
-// Camera-only framing for the PPSh preview. Both views use the original sight anchors.
-export function ppshSightFov(aspect){
+// Scale the vertical view on narrow screens while keeping the desktop framing.
+export function ironSightFov(aspect,vertical=25){
   const portrait=Math.min(1.65,Math.max(1,1/Math.sqrt(Math.max(aspect,.1))));
-  return 2*Math.atan(Math.tan(12.5*Math.PI/180)*portrait)*180/Math.PI;
+  return 2*Math.atan(Math.tan(vertical*Math.PI/360)*portrait)*180/Math.PI;
 }
+
+// Keep the previous preview module compatible with this helper.
+export {ironSightFov as ppshSightFov};
 
 export function ppshSightPose(sights,position,target,aspect){
   const axis=target.clone().sub(position).normalize();
@@ -14,5 +17,5 @@ export function ppshSightPose(sights,position,target,aspect){
   }
   position.addScaledVector(axis,-.34);
   position.y+=.018;
-  return {position,target,fov:ppshSightFov(aspect)};
+  return {position,target,fov:ironSightFov(aspect)};
 }
