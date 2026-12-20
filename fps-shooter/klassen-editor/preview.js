@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import {OrbitControls} from './assets/vendor/OrbitControls.js';
 import {GLTFLoader} from './assets/vendor/GLTFLoader.js';
 import {RoomEnvironment} from './assets/vendor/RoomEnvironment.js';
-import {pistolLights,preparePistol,equipPistol} from './p17.js?v=25';
+import {pistolLights,preparePistol,equipPistol} from './p17.js?v=26';
 
 // Refer to actual part groups or exported mount anchors. Fractions select a
 // position within the part's existing world bounds; no weapon geometry moves.
@@ -56,33 +56,8 @@ export class WeaponPreview {
     this.renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();this.events.onError('3D-Verbindung unterbrochen. Seite neu laden.');});
     this.resize();
   }
-  draw(){if(this.pending)return;this.pending=true;requestAnimationFrame(()=>{this.pending=false;this.renderView();this.events.onFrame?.();});}
+  draw(){if(this.pending)return;this.pending=true;requestAnimationFrame(()=>{this.pending=false;this.renderer.render(this.scene,this.camera);this.events.onFrame?.();});}
   get paired(){return this.pistol?.twin?.visible&&!this.aiming&&!this.testPose;}
-  renderView(){
-    const r=this.renderer;
-    if(!this.paired){r.render(this.scene,this.camera);return;}
-    // Two synchronized views on the same canvas. Even end-on, neither model
-    // can move in front of the other. The range keeps its own shared camera.
-    const {main,twin}=this.pistol;
-    const view=this.pairCamera??=new THREE.PerspectiveCamera();
-    const width=r.domElement.width,height=r.domElement.height,ratio=r.getPixelRatio();
-    const split=Math.floor(width/2);
-    if(!split||!height)return;
-    view.copy(this.camera);
-    view.aspect=width/(2*height);view.updateProjectionMatrix();
-    r.setScissorTest(true);
-    try{
-      twin.visible=false;
-      r.setViewport(0,0,split/ratio,height/ratio);r.setScissor(0,0,split/ratio,height/ratio);
-      r.render(this.scene,view);
-      main.visible=false;twin.visible=true;
-      view.position.add(twin.position);
-      r.setViewport(split/ratio,0,(width-split)/ratio,height/ratio);r.setScissor(split/ratio,0,(width-split)/ratio,height/ratio);
-      r.render(this.scene,view);
-    }finally{
-      main.visible=twin.visible=true;r.setScissorTest(false);r.setViewport(0,0,width/ratio,height/ratio);
-    }
-  }
   applyInteractionLock(){this.controls.enabled=(this.overviewMode||this.inspecting)&&!this.aiming;this.renderer.domElement.style.touchAction=this.controls.enabled?'none':'pan-y';}
   setOverviewMode(enabled){
     if(this.overviewMode===enabled)return;
@@ -179,12 +154,15 @@ export class WeaponPreview {
     }
     return result;
   }
-  bounds(){const box=new THREE.Box3();(this.paired?this.pistol.main:this.model)?.traverseVisible(n=>{if(n.isMesh){n.geometry.computeBoundingBox();box.union(n.geometry.boundingBox.clone().applyMatrix4(n.matrixWorld));}});return box;}
+  bounds(){const box=new THREE.Box3();this.model?.traverseVisible(n=>{if(n.isMesh){n.geometry.computeBoundingBox();box.union(n.geometry.boundingBox.clone().applyMatrix4(n.matrixWorld));}});return box;}
   fit(){
     if(!this.model)return;this.exitAim();this.model.updateMatrixWorld(true);const box=this.bounds();if(box.isEmpty())return;
-    const center=box.getCenter(new THREE.Vector3());const radius=Math.max(box.getSize(new THREE.Vector3()).length()/2,.01);
-    this.camera.fov=33;const half=THREE.MathUtils.degToRad(this.camera.fov)/2;const horizontal=Math.atan(Math.tan(half)*this.camera.aspect/(this.paired?2:1));
-    const direction=new THREE.Vector3(0,0,this.side);const right=new THREE.Vector3().crossVectors(this.camera.up,direction).normalize();const up=new THREE.Vector3().crossVectors(direction,right).normalize();let distance=0;
+    const center=this.paired?this.pistol.pivot.getWorldPosition(new THREE.Vector3()):box.getCenter(new THREE.Vector3());
+    const radius=Math.max(box.getSize(new THREE.Vector3()).length()/2,.01);
+    this.camera.fov=this.paired?18:33;const half=THREE.MathUtils.degToRad(this.camera.fov)/2;const horizontal=Math.atan(Math.tan(half)*this.camera.aspect);
+    // See both parallel models at entry. OrbitControls always uses the same midpoint.
+    const direction=this.paired?new THREE.Vector3(-.84,0,.54).normalize().multiplyScalar(this.side):new THREE.Vector3(0,0,this.side);
+    const right=new THREE.Vector3().crossVectors(this.camera.up,direction).normalize();const up=new THREE.Vector3().crossVectors(direction,right).normalize();let distance=0;
     const verticalSpace=(this.inspecting||this.overviewMode) ? .82 : this.host.clientWidth<600 ? .44 : .56;
     for(const x of [box.min.x,box.max.x])for(const y of [box.min.y,box.max.y])for(const z of [box.min.z,box.max.z]){const p=new THREE.Vector3(x,y,z).sub(center);distance=Math.max(distance,Math.abs(p.dot(right))/(Math.tan(horizontal)*.88)+p.dot(direction),Math.abs(p.dot(up))/(Math.tan(half)*verticalSpace)+p.dot(direction));}
     distance=Math.max(radius*.3,distance*(this.paired?1.025:1.14));this.controls.target.copy(center);this.camera.position.copy(center).addScaledVector(direction,distance);

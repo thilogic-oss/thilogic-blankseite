@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {addPistolParts,updatePair} from './p17-parts.js?v=25';
+import {addPistolParts,updatePair} from './p17-parts.js?v=26';
 
 // The same studio treatment as the approved Einsatz comparison.
 export function pistolLights(){

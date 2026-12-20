@@ -62,6 +62,7 @@ function mountTest(preview){
       const sign=i===0?1:-1,kick=which===i?recoil:0;
       const dip=Math.sin(progress*Math.PI);
       gun.position.set(.03*dip-.017*kick,.013-.135*dip+.016*kick,sign*.134*s);
+      if(pistol.pivot)gun.position.sub(gun.parent.position);
       gun.rotation.set(sign*(.065+.23*dip),sign*.32*s,-.035+.13*kick-.48*dip);
     });
     preview.draw();

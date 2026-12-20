@@ -59,15 +59,33 @@ export function addPistolParts(root){
 // Share the mesh buffers and materials. Duplicate the transform tree only if equipped.
 export function updatePair(p,enabled){
   if(enabled&&!p.twin){
-    p.twin=p.main.clone(true);p.twin.name='P17_Akimbo';p.main.parent.add(p.twin);
+    p.pivot=group('P17_Akimbo_Origin',p.main.parent);
+    p.twin=p.main.clone(true);p.twin.name='P17_Akimbo';
+    // Both models face +X. The two seats are fixed on opposite sides of the
+    // common origin, along the lateral axis. No per-frame offsets or rotation.
+    const right=group('P17_Right',p.pivot),left=group('P17_Left',p.pivot);
+    right.add(p.main);left.add(p.twin);
     const nodes=[];
     p.main.traverse(node=>nodes.push(node));let i=0;
     p.links=[];p.twin.traverse(node=>p.links.push([nodes[i++],node]));
   }
   if(!p.twin)return;
   p.twin.visible=enabled;
-  if(enabled){
-    p.twin.position.set(-.48,0,0);
-    for(const [a,b] of p.links)b.visible=a.visible;
-  }
+  const right=p.main.parent,left=p.twin.parent;
+  right.position.set(0,0,0);left.position.set(0,0,0);
+  p.main.position.set(0,0,0);p.twin.position.set(0,0,0);
+  if(!enabled)return;
+  for(const [a,b] of p.links)b.visible=a.visible;
+
+  // Center the visible assembly, including longer attachments, in each seat.
+  p.pivot.updateWorldMatrix(true,true);
+  const box=new T.Box3(),part=new T.Box3(),inverse=p.pivot.matrixWorld.clone().invert();
+  const local=new T.Matrix4();
+  p.main.traverseVisible(node=>{
+    if(!node.isMesh)return;
+    if(!node.geometry.boundingBox)node.geometry.computeBoundingBox();
+    box.union(part.copy(node.geometry.boundingBox).applyMatrix4(local.multiplyMatrices(inverse,node.matrixWorld)));
+  });
+  box.getCenter(p.main.position).negate();p.twin.position.copy(p.main.position);
+  right.position.z=.122;left.position.z=-right.position.z;
 }

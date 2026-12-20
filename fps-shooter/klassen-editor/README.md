@@ -1,8 +1,14 @@
 # Thilogic · FPS Shooter · Klassen Editor
 
+R26 replaces the split Akimbo preview with a single scene and one orbit
+target. The P17 pair sits on opposite sides of its shared origin, parallel
+and level. Turning the camera around the pair now gives real perspective
+and overlap from the side. The twelve paired thumbnails and the Akimbo
+tile use the same three-quarter starting view.
+
 R25 gives the P17 suppressor a recessed, open front in the 3D artwork.
-Akimbo uses two aligned views in one canvas. Both follow the same orbit
-and zoom. The shooting range and the R1 close-up keep their own cameras.
+R25 used two aligned views in one canvas. R26 supersedes this layout.
+The shooting range and the R1 close-up keep their own cameras.
 The attachment tiles and all twelve paired loadout thumbnails are updated.
 
 R24 adds four optional P17 upgrades in the existing secondary loadout.
