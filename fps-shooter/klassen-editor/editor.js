@@ -32,10 +32,6 @@ function attachmentArtwork(parent,weaponId,field,value){
  if(!source)return;
  const img=element('img','part-render');img.alt='';img.src=source;img.width=img.height=640;parent.append(img);
 }
-function visibleGroups(id){
- const choices=availableSlots(id);
- return {optic:choices.some(s=>s.id==='optic'),count:Math.min(attachmentLimit(id),choices.filter(s=>s.id!=='optic').length)};
-}
 function weaponArtwork(card,w,attachments){
  card.dataset.weapon=w.id;
  card.classList.toggle('paired-pistols',w.id==='p17'&&attachments?.akimbo==='akimbo');
@@ -75,9 +71,7 @@ function previewClass(index,internal=false){
   row.append(element('h3',null,slot.id==='primary'?'Primär':'Sekundär'));
   const art=element('div','preview-weapon-tile');art.setAttribute('role','img');art.setAttribute('aria-label',w.name);weaponArtwork(art,w,selected.attachments);row.append(art);
   const groups=element('div','preview-attachment-groups'),extras=equippedAttachments(w.id,selected.attachments);
-  const {optic,count}=visibleGroups(w.id);
-  for(const [label,fields] of [['Visier',optic?['optic']:[]],['Aufsätze',Array.from({length:count},(_,i)=>extras[i]||null)]]){
-   if(!fields.length)continue;
+  for(const [label,fields] of [['Visier',['optic']],['Aufsätze',Array.from({length:attachmentLimit(w.id)},(_,i)=>extras[i]||null)]]){
    const group=element('div','preview-slot-group');group.classList.toggle('preview-general-slots',label==='Aufsätze');group.append(element('h4',null,label));const cells=element('div','preview-slot-cells');
    for(const field of fields){
     const filled=field&&selected.attachments[field]!=='standard',cell=element('span','preview-slot');
@@ -88,7 +82,7 @@ function previewClass(index,internal=false){
    }
    group.append(cells);groups.append(group);
   }
-  if(groups.childElementCount)row.append(groups);equipment.append(row);
+  row.append(groups);equipment.append(row);
  }
  const gear=element('div','preview-equipment'),slot=element('div','preview-future-slot');
  const cell=element('span','preview-slot'),item=primaryEquipment(classLoadout.equipment.primary);
@@ -96,7 +90,10 @@ function previewClass(index,internal=false){
  if(item){
   cell.classList.add('equipment-summary');const image=element('img');image.src=item.image;image.alt='';image.width=image.height=600;cell.append(image);cell.dataset.summaryEquipment=item.id;
  }else cell.innerHTML=plus;
- slot.append(element('h4',null,'Primär'),cell);gear.append(element('h3',null,'Ausrüstung'),slot);equipment.append(gear);
+ const tactical=element('div','preview-future-slot'),empty=element('span','preview-slot');
+ empty.setAttribute('role','img');empty.setAttribute('aria-label','Leer');empty.innerHTML=plus;
+ tactical.append(element('h4',null,'Taktik'),empty);slot.append(element('h4',null,'Primär'),cell);
+ gear.append(element('h3',null,'Ausrüstung'),slot,tactical);equipment.append(gear);
  const primary=weapons.find(w=>w.id===classLoadout.weapons.primary.weapon),hero=element('div','class-preview-hero'),heroTitle=element('h3',null,primary.name),image=element('img');image.src=weaponImage(primary,classLoadout.weapons.primary.attachments);image.width=934;image.height=366;image.alt=primary.name;hero.append(heroTitle,image);
  layout.append(equipment,hero);summary.append(layout);
 }
@@ -182,17 +179,20 @@ function renderOverview(){
   view.addEventListener('click',()=>{previewWeaponSlot(slot.id);if(matchMedia('(max-width:980px)').matches)$('loadout-preview-host').scrollIntoView({block:'start'});});heading.append(title,view);
   const body=element('div','loadout-row-body'),card=element('button','weapon-slot-card');card.type='button';card.dataset.weaponSlot=slot.id;card.setAttribute('aria-label',slot.name+': '+w.name+' ändern');card.setAttribute('aria-controls','picker-workbench');card.setAttribute('aria-expanded',String(picker?.owner===slot.id&&picker.kind==='weapon'));weaponArtwork(card,w,selected.attachments);card.addEventListener('click',()=>openPicker(slot.id,'weapon'));
   const fields=element('div','loadout-attachments'),equipped=equippedAttachments(w.id,selected.attachments);
-  const {optic,count}=visibleGroups(w.id);
+  // The weapon class sets capacity. The catalog only decides whether a picker can open.
+  const count=attachmentLimit(w.id),available=availableSlots(w.id);
+  const hasOptic=available.some(s=>s.id==='optic'),hasExtras=available.some(s=>s.id!=='optic');
   const opticGroup=element('div','attachment-slot-group optic-slot-group'),upgradeGroup=element('div','attachment-slot-group upgrade-slot-group');
   const opticHeading=element('h4',null,'Visier'),upgradeHeading=element('h4',null,'Aufsätze');opticHeading.id='optic-heading-'+slot.id;upgradeHeading.id='upgrade-heading-'+slot.id;
   for(const [heading,field,index] of [[opticHeading,'optic','optic'],[upgradeHeading,equipped.length<count?null:equipped[0],equipped.length<count?equipped.length:0]]){
+   if(!(index==='optic'?hasOptic:hasExtras))continue;
    const label=heading.textContent;heading.replaceChildren();const open=element('button','attachment-heading-button',label);open.type='button';open.dataset.openAttachmentMenu=field==='optic'?'optic':'general';open.dataset.slotOwner=slot.id;open.setAttribute('aria-controls','picker-workbench');open.addEventListener('click',()=>openPicker(slot.id,'attachment',field,index,'heading'));heading.append(open);
   }
   opticGroup.setAttribute('role','group');opticGroup.setAttribute('aria-labelledby',opticHeading.id);opticGroup.append(opticHeading);
   upgradeGroup.setAttribute('role','group');upgradeGroup.setAttribute('aria-labelledby',upgradeHeading.id);upgradeGroup.append(upgradeHeading);
   const grid=element('div','upgrade-slot-grid');
   const makeTile=(fieldId,index)=>{
-   const field=availableSlots(w.id).find(s=>s.id===fieldId),filled=!!field&&selected.attachments[field.id]!=='standard',tile=element('button','loadout-attachment');tile.type='button';tile.dataset.attachmentSlot=String(index);tile.dataset.slotOwner=slot.id;
+   const field=available.find(s=>s.id===fieldId),filled=!!field&&selected.attachments[field.id]!=='standard',tile=element('button','loadout-attachment');tile.type='button';tile.dataset.attachmentSlot=String(index);tile.dataset.slotOwner=slot.id;
    if(filled)tile.dataset.loadoutAttachment=field.id;
    tile.setAttribute('aria-label',fieldId==='optic'?'Visier der '+slot.name+' ändern':filled?field.name+' der '+slot.name+' ersetzen oder entfernen':'Freier Aufsatzplatz '+(index+1)+' der '+slot.name);
    tile.setAttribute('aria-controls','picker-workbench');tile.setAttribute('aria-expanded',String(picker?.owner===slot.id&&picker.kind==='attachment'&&picker.slotIndex===index));
@@ -202,14 +202,17 @@ function renderOverview(){
     attachmentArtwork(tile,w.id,field.id,selected.attachments[field.id]);
     tile.setAttribute('aria-label',tile.title+' der '+slot.name+' ändern');
    }else tile.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>';
-   tile.addEventListener('click',()=>openPicker(slot.id,'attachment',fieldId,index));return tile;
+   tile.disabled=!(index==='optic'?hasOptic:hasExtras);
+   if(tile.disabled){
+    tile.title=index==='optic'?'Keine Visiere verfügbar':'Keine Aufsätze verfügbar';
+    tile.removeAttribute('aria-controls');tile.removeAttribute('aria-expanded');
+   }else tile.addEventListener('click',()=>openPicker(slot.id,'attachment',fieldId,index));
+   return tile;
   };
-  if(optic){opticGroup.append(makeTile('optic','optic'));fields.append(opticGroup);}
-  if(count){
-   for(let index=0;index<count;index++)grid.append(makeTile(equipped[index]||null,index));
-   upgradeGroup.append(grid);fields.append(upgradeGroup);
-  }
-  body.append(card);if(fields.childElementCount)body.append(fields);row.append(heading,body);row.addEventListener('focusin',()=>previewWeaponSlot(slot.id));list.append(row);
+  opticGroup.append(makeTile('optic','optic'));
+  for(let index=0;index<count;index++)grid.append(makeTile(equipped[index]||null,index));
+  upgradeGroup.append(grid);fields.append(opticGroup,upgradeGroup);
+  body.append(card,fields);row.append(heading,body);row.addEventListener('focusin',()=>previewWeaponSlot(slot.id));list.append(row);
  }
  renderEquipmentSlot();updateOverviewSelection();renderChoices();
 }
@@ -309,7 +312,7 @@ function renderPickerMenu(){
  }
  list.setAttribute('role','group');list.setAttribute('aria-label',optic?'Visiere':'Aufsätze');list.removeAttribute('aria-labelledby');
  const entries=[];
- if(!optic)entries.push({key:'empty',field:null,value:null,label:'Ohne',empty:true,disabled:false,selected:!context.replaceField});
+ if(!optic&&context.replaceField)entries.push({key:'empty',field:null,value:null,label:'Ohne',empty:true,disabled:false,selected:false});
  for(const field of availableSlots(w.id).filter(s=>optic?s.id==='optic':s.id!=='optic')){
   for(const option of optionsFor(w,field)){
    const proposal=planAttachmentChange(w.id,selected.attachments,field.id,option.id,context.replaceField);
@@ -344,7 +347,7 @@ function removeAttachment(expectedClass,owner,expectedWeapon,field){
  if(screen!=='edit'||editingClassIndex!==expectedClass||picker?.classIndex!==expectedClass||picker.owner!==owner||picker.replaceField!==field||selection(owner).weapon!==expectedWeapon)return;
  const change=planAttachmentChange(expectedWeapon,selection(owner).attachments,field,'standard',field);
  if(!change.ok){toast(change.reason);return;}
- leaveFreeView();selection(owner).attachments=change.attachments;activeWeaponSlot=owner;picker.replaceField=null;picker.field=field==='optic'?'optic':null;picker.slotIndex=field==='optic'?'optic':change.count;renderOverview();updateCaption();syncSelectedPreview();dirty();focusMenuChoice('empty','empty');
+ leaveFreeView();selection(owner).attachments=change.attachments;activeWeaponSlot=owner;picker.replaceField=null;picker.field=field==='optic'?'optic':null;picker.slotIndex=field==='optic'?'optic':change.count;renderOverview();updateCaption();syncSelectedPreview();dirty();$('picker-options').querySelector('button[aria-disabled="false"]')?.focus({preventScroll:true});
 }
 function chooseWeapon(expectedClass,owner,id){
  if(screen!=='edit'||editingClassIndex!==expectedClass||picker?.classIndex!==expectedClass||picker.owner!==owner||picker.kind!=='weapon'||!weaponAllowedInSlot(id,owner)||!weaponClasses.find(c=>c.id===picker.group)?.weapons.includes(id))return;

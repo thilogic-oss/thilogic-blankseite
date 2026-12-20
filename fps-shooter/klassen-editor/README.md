@@ -1,5 +1,11 @@
 # Thilogic · FPS Shooter · Klassen Editor
 
+R29 keeps three general attachment slots on every primary and two on
+pistols, plus one separate sight slot each. In the class preview and
+editor, empty slots stay visible regardless of catalog size. A slot
+opens its shared picker when compatible parts exist. Only equipped
+parts offer removal. The empty tactical equipment slot is visible again.
+
 R28 opens Iron Sight on the five base models and frames the mounted
 M4 and P17 optics from behind. Zoom out to see the housing and weapon.
 The iron sight accents follow the original meshes in the aiming view.
