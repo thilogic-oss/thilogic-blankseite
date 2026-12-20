@@ -67,8 +67,7 @@ export function updatePair(p,enabled){
   if(!p.twin)return;
   p.twin.visible=enabled;
   if(enabled){
-    const gap=.16+(p.optic.visible ? .028 : 0)+(p.ammo.visible ? .025 : p.fastMag.visible ? .015 : 0);
-    p.twin.position.set(.085,gap,.055);
+    p.twin.position.set(-.48,0,0);
     for(const [a,b] of p.links)b.visible=a.visible;
   }
 }

@@ -1,5 +1,10 @@
 # Thilogic · FPS Shooter · Klassen Editor
 
+R25 gives the P17 suppressor a recessed, open front in the 3D artwork.
+Akimbo uses two aligned views in one canvas. Both follow the same orbit
+and zoom. The shooting range and the R1 close-up keep their own cameras.
+The attachment tiles and all twelve paired loadout thumbnails are updated.
+
 R24 adds four optional P17 upgrades in the existing secondary loadout.
 Trigger allows held fire. Akimbo alternates two P17 models with independent
 magazines. Fast Mag takes the same slot as the existing magazine extension.

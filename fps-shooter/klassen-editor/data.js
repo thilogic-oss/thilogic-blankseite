@@ -17,9 +17,9 @@ export const upgrades = {
   m4:{optic:{id:'rdo01',label:'RDO-01 Rotpunkt',short:'RDO-01'}},
   p17:{
     optic:{id:'r1',label:'R1 Rotpunkt',short:'R1',image:'assets/p17-einsatz/optic.webp'},
-    barrel:{id:'suppressor02',label:'Schalldämpfer',image:'assets/p17-einsatz/barrel.webp'},
+    barrel:{id:'suppressor02',label:'Schalldämpfer',image:'assets/p17-einsatz/barrel.webp?v=25'},
     trigger:{id:'holdTrigger',label:'Trigger',effect:'Gedrückt halten für Dauerfeuer',image:'assets/p17-upgrades/trigger.webp'},
-    akimbo:{id:'akimbo',label:'Akimbo',effect:'Zwei Pistolen im Wechsel',image:'assets/p17-upgrades/akimbo.webp'},
+    akimbo:{id:'akimbo',label:'Akimbo',effect:'Zwei Pistolen im Wechsel',image:'assets/p17-upgrades/akimbo.webp?v=25'},
     laser:{id:'laser',label:'Laser',effect:'Weniger Streuung aus der Hüfte',image:'assets/p17-upgrades/laser.webp'},
     ammo:[
       {id:'extension02',label:'Magazinerweiterung',image:'assets/p17-einsatz/ammo.webp'},
@@ -37,7 +37,7 @@ export const p17Bits=[['optic','r1'],['barrel','suppressor02'],['ammo','extensio
 export function weaponImage(weapon,attachments){
   if(weapon.id!=='p17'||!attachments)return weapon.image;
   const mask=p17Bits.reduce((bits,[key,value],i)=>bits|(attachments[key]===value?1<<i:0),0);
-  if(mask>=8)return 'assets/p17-upgrades/p17-'+mask+'.webp';
+  if(mask>=8)return 'assets/p17-upgrades/p17-'+mask+'.webp'+(mask&16?'?v=25':'');
   return mask?'assets/p17-einsatz/p17-'+mask+'.webp':weapon.image;
 }
 export const slots = [

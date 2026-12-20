@@ -24,11 +24,13 @@
 .workbench-page .loadout-equipment-column .weapon-slot-card[data-weapon=p17]>img,
 .workbench-page .loadout-choice-weapon[data-weapon=p17]>img,.workbench-page .class-summary-art[data-weapon=p17]>img,
 .workbench-page .preview-weapon-tile[data-weapon=p17]>img{transform:scale(1.08);object-position:50% 50%}
+.workbench-page .loadout-equipment-column .weapon-slot-card.paired-pistols[data-weapon=p17]>img,
+.workbench-page .preview-weapon-tile.paired-pistols[data-weapon=p17]>img{transform:none;filter:brightness(1.28)}
 .workbench-page .class-preview-hero img,.workbench-page #model-poster,
 .workbench-page .picker-weapon-row img{transform:none}
 .workbench-page .picker-weapon-row[data-pick-weapon=p17] img{object-fit:contain;object-position:50% 50%}
 .part-render{display:block;object-fit:contain;pointer-events:none}
-.part-render[src$="/akimbo.webp"]{filter:brightness(1.7) drop-shadow(0 1px 2px #101610)}
+.part-render[src*="/akimbo.webp"]{filter:brightness(1.7) drop-shadow(0 1px 2px #101610)}
 .loadout-attachment>.part-render,.preview-slot>.part-render{width:98%;height:98%;min-height:0}
 .picker-attachment-tile>.part-render{position:absolute;inset:2% 2% auto;width:96%;height:76%}
 .picker-attachment-tile[data-choice-value=extension02]>strong,#picker-item-title{hyphens:manual}

@@ -1,4 +1,6 @@
 {
+  "revision": "25",
+  "visualPatch": "ebab09d72501f93e5f97048d54434d571eb3951e3e4854e65974f4cf393b7ac0",
   "design": "P17 / 02 Einsatz",
   "source": "Concept01 • duty",
   "purpose": "Exterior game model for the class editor",
@@ -19,7 +21,7 @@
   "generated": [
     {
       "name": "P17_Suppressor_duty",
-      "triangles": 5248
+      "triangles": 6272
     },
     {
       "name": "P17_Magazine_duty",
@@ -27,7 +29,7 @@
     }
   ],
   "parts": {
-    "bytes": 967448,
-    "sha256": "af26eba5d8b2cb68b1de5c06b3331ed44c528a6ad26d09ec485b787922a03070"
+    "bytes": 998904,
+    "sha256": "ddde974342cdb808475b8e094defbf1796db1ef419f830b81b0f230b2c995385"
   }
 }

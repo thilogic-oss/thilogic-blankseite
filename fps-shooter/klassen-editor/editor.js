@@ -1,8 +1,8 @@
-import {weapons,weaponClasses,classForWeapon,slotsForWeapon,defaults,slotIcon,attachmentLimit,weaponAllowedInSlot,equippedAttachments,planAttachmentChange,upgrades,weaponImage,upgradeOptions,selectedUpgrade} from './data.js?v=24';
-import {weaponSlots,CLASS_STORE as STORE,CLASS_DRAFT as DRAFT,LEGACY_STORE,LEGACY_DRAFT,newClass,validClass} from './loadout.js?v=24';
-import {CLASS_BANK_STORE,CLASS_COUNT,createClassBank} from './class-bank.js?v=24';
+import {weapons,weaponClasses,classForWeapon,slotsForWeapon,defaults,slotIcon,attachmentLimit,weaponAllowedInSlot,equippedAttachments,planAttachmentChange,upgrades,weaponImage,upgradeOptions,selectedUpgrade} from './data.js?v=25';
+import {weaponSlots,CLASS_STORE as STORE,CLASS_DRAFT as DRAFT,LEGACY_STORE,LEGACY_DRAFT,newClass,validClass} from './loadout.js?v=25';
+import {CLASS_BANK_STORE,CLASS_COUNT,createClassBank} from './class-bank.js?v=25';
 import {equipmentItems,primaryEquipment} from './equipment.js?v=21';
-import {WeaponPreview} from './preview.js?v=24';
+import {WeaponPreview} from './preview.js?v=25';
 import {openPistolTest} from './p17-test.js?v=24';
 const $=id=>document.getElementById(id);
 let classLoadout=newClass(),activeWeaponSlot='primary',saved=[],picker=null;
@@ -34,6 +34,7 @@ function attachmentArtwork(parent,weaponId,field,value){
 }
 function weaponArtwork(card,w,attachments){
  card.dataset.weapon=w.id;
+ card.classList.toggle('paired-pistols',w.id==='p17'&&attachments?.akimbo==='akimbo');
  const image=element('img');image.src=weaponImage(w,attachments);image.width=934;image.height=366;image.alt='';
  const level=element('span','weapon-level');level.setAttribute('aria-label','Level 1');level.append(element('span',null,'LEVEL'),element('strong',null,'1'));
  const caption=element('span','weapon-slot-details');caption.append(element('strong',null,w.name));card.append(image,level,caption);
