@@ -46,6 +46,7 @@ const seconds=ms=>(ms/1000).toFixed(1).replace('.',',')+' s';
 
 // Temporarily reuse the editor canvas and its two configured models.
 function mountTest(preview){
+  preview.triggerMotion.reset();
   const host=preview.host,parent=host.parentNode,next=host.nextSibling;
   const {pistol,camera,controls}=preview;
   const saved={position:camera.position.clone(),target:controls.target.clone(),fov:camera.fov,near:camera.near,far:camera.far,enabled:controls.enabled,
@@ -77,7 +78,7 @@ function mountTest(preview){
   return {
     draw(p,k,h){progress=p;recoil=k;which=h;pose();},
     restore(){
-      preview.testPose=null;host.inert=false;parent.insertBefore(host,next);
+      preview.triggerMotion.reset();preview.testPose=null;host.inert=false;parent.insertBefore(host,next);
       hands.forEach((gun,i)=>{gun.position.copy(rest[i].position);gun.rotation.copy(rest[i].rotation);gun.scale.copy(rest[i].scale);});
       controls.enabled=saved.enabled;preview.resize();
       if(host.clientWidth===saved.width&&host.clientHeight===saved.height){
@@ -118,6 +119,7 @@ export function openPistolTest(preview,attachments){
   }
   function mark(shot,t){
     if(!shot)return;
+    preview.triggerMotion.press();
     const dot=document.createElement('i');dot.style.left=50+shot.x*30+'%';dot.style.top=50+shot.y*30+'%';
     marks.append(dot);if(marks.childElementCount>48)marks.firstChild.remove();
     last=t;hand=shot.hand;updateHud();
@@ -142,10 +144,11 @@ export function openPistolTest(preview,attachments){
   }
   function release(key){
     if(key!==source)return;
-    source=null;session.release();updateHud();
+    source=null;session.release();preview.triggerMotion.release();updateHud();
   }
   function load(){
     if(!session.reload(performance.now()))return;
+    preview.triggerMotion.reset();
     wasBusy=true;updateHud();queue();
   }
   for(const node of [$('range-shot'),fire]){
