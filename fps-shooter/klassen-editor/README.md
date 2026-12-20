@@ -1,5 +1,11 @@
 # Thilogic · FPS Shooter · Klassen Editor
 
+R34 lets players right-click an installed attachment or optic in the
+class overview to remove just that part. The tactical slot now offers
+the original BG-01 flashbang as a rotatable game prop, separately saved
+from SG-01. No in-game deployment, detonation or gameplay effect.
+Visual reference (not redistributed) https://commons.wikimedia.org/wiki/File:M-84-Flash-Bang-Grenade.jpg
+
 R33 returns to the class overview after selecting a sight, an attachment
 or "Ohne". Hover and keyboard focus only preview a choice. Disabled
 options leave the picker open. The active weapon stays in view.

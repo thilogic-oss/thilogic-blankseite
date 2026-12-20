@@ -1,5 +1,5 @@
 import {validLoadout,defaults,weaponAllowedInSlot} from './data.js?v=28';
-import {validEquipment} from './equipment.js?v=21';
+import {validEquipment} from './equipment.js?v=34';
 
 export const weaponSlots=[
   {id:'primary',name:'Hauptwaffe',defaultWeapon:'m4'},
