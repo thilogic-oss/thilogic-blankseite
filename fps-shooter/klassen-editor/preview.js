@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {ppshSightFov,ppshSightPose} from './ppsh-sight.js?v=42';
 import {OrbitControls} from './assets/vendor/OrbitControls.js';
 import {GLTFLoader} from './assets/vendor/GLTFLoader.js';
 import {RoomEnvironment} from './assets/vendor/RoomEnvironment.js';
@@ -19,7 +20,7 @@ const DEFAULT_SIDE=-1;
 
 // Use the original model's sight line, including the offset of the main
 // pistol in a paired loadout. The double barrel has a bead and no rear sight.
-function ironPose(root){
+function ironPose(root,aspect){
   let pose;
   root.traverseVisible(node=>{
     if(pose)return;
@@ -28,6 +29,10 @@ function ironPose(root){
     if(!Array.isArray(from)||!Array.isArray(to))return;
     const world=v=>node.localToWorld(new THREE.Vector3().fromArray(v));
     const position=world(from),target=world(to);
+    if(node.name==='P41_Sights'){
+      pose=ppshSightPose(node,position,target,aspect);
+      return;
+    }
     const rear=root.getObjectByName('PART_RearSight')??root.getObjectByName('RearSight');
     let fov=16;
     if(rear&&node.name==='M4_GameAsset'){
@@ -145,7 +150,14 @@ export class WeaponPreview {
       }else this.fit();
     }
   }
-  resize(){const w=Math.max(this.host.clientWidth,1),h=Math.max(this.host.clientHeight,1);this.renderer.setSize(w,h);this.camera.aspect=w/h;this.camera.updateProjectionMatrix();if(this.testPose)this.testPose();else if(this.model&&!this.aiming)this.fit();else this.draw();}
+  resize(){const w=Math.max(this.host.clientWidth,1),h=Math.max(this.host.clientHeight,1);this.renderer.setSize(w,h);this.camera.aspect=w/h;
+    if(this.aiming&&this.weapon?.id==='ppsh41'){
+      const zoom=this.camera.fov/this.sightFov;
+      this.sightFov=ppshSightFov(this.camera.aspect);
+      this.zoomSight(this.sightFov*zoom);
+      return;
+    }
+    this.camera.updateProjectionMatrix();if(this.testPose)this.testPose();else if(this.model&&!this.aiming)this.fit();else this.draw();}
   clear(){
     this.setInspecting(false);this.exitAim();++this.request;
     if(this.model){this.scene.remove(this.model);this.disposeModel(this.model);}
@@ -263,7 +275,7 @@ export class WeaponPreview {
     const dot=this.optic?.visible&&!!this.reticle;
     let target,position,fov;
     if(!dot){
-      const pose=ironPose(this.model);
+      const pose=ironPose(this.model,this.camera.aspect);
       if(!pose)return;
       ({position,target,fov}=pose);
     }else if(this.pistol){
