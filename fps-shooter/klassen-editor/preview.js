@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import {OrbitControls} from './assets/vendor/OrbitControls.js';
 import {GLTFLoader} from './assets/vendor/GLTFLoader.js';
 import {RoomEnvironment} from './assets/vendor/RoomEnvironment.js';
-import {pistolLights,preparePistol,equipPistol} from './p17.js?v=26';
+import {pistolLights,preparePistol,equipPistol} from './p17.js?v=28';
 
 // Refer to actual part groups or exported mount anchors. Fractions select a
 // position within the part's existing world bounds; no weapon geometry moves.
@@ -15,6 +15,68 @@ const mountRules={
 };
 
 const DEFAULT_SIDE=-1;
+
+// Use the original model's sight line, including the offset of the main
+// pistol in a paired loadout. The double barrel has a bead and no rear sight.
+function ironPose(root){
+  let pose;
+  root.traverseVisible(node=>{
+    if(pose)return;
+    const data=node.userData;
+    const from=data.iron_sight_eye_gltf??data.aim_eye_gltf,to=data.iron_sight_target_gltf??data.aim_target_gltf;
+    if(!Array.isArray(from)||!Array.isArray(to))return;
+    const world=v=>node.localToWorld(new THREE.Vector3().fromArray(v));
+    const position=world(from),target=world(to);
+    const rear=root.getObjectByName('PART_RearSight')??root.getObjectByName('RearSight');
+    let fov=16;
+    if(rear){
+      const box=new THREE.Box3().setFromObject(rear,true);
+      const direction=target.clone().sub(position).normalize();
+      const width=box.max.z-box.min.z;
+      const distance=box.getCenter(new THREE.Vector3()).sub(position).dot(direction);
+      const desired=Math.max(width*3.1,distance);
+      position.addScaledVector(direction,distance-desired);
+      fov=THREE.MathUtils.radToDeg(2*Math.atan(width/(2*desired*.60)));
+    }
+    pose={position,target,fov};
+  });
+  return pose;
+}
+
+// Project the contrast paint once onto the visible sight faces. The resulting
+// triangles stay on the model in world space while the camera zooms.
+function sightPaint(root,camera,id){
+  const front=root.getObjectByName('PART_FrontSight')??root.getObjectByName('FrontSight');
+  if(!front)return null;
+  const rear=root.getObjectByName('PART_RearSight')??root.getObjectByName('RearSight');
+  const points=[],ray=new THREE.Raycaster(),ndc=new THREE.Vector2();
+  camera.updateMatrixWorld(true);
+  function stripe(part,x,y,width,height){
+    if(!part)return;
+    const shape=[],r=width/2,stem=(height-width)/2;
+    for(let i=0;i<18;i++){
+      const theta=(i%9)*Math.PI/8+(i<9?0:Math.PI);
+      ndc.set(2*(x+r*Math.cos(theta))/camera.aspect,2*(y+(i<9?stem:-stem)+r*Math.sin(theta)));
+      ray.setFromCamera(ndc,camera);
+      const hit=ray.intersectObject(part,true)[0];
+      if(!hit)return;
+      shape.push(hit.point);
+    }
+    for(let i=2;i<shape.length;i++)for(const p of [shape[0],shape[i-1],shape[i]])points.push(p.x,p.y,p.z);
+  }
+  if(id==='p17'){
+    for(const side of [-1,1])stripe(rear,side*.17,-.043,.025,.055);
+    stripe(front,0,-.031,.02,.044);
+  }else if(id==='m4'){
+    for(const side of [-1,1])stripe(rear,side*.223,.031,.016,.06);
+    stripe(front,0,-.007,.003,.01);
+  }else stripe(front,0,-.017,.005,.028);
+  if(!points.length)return null;
+  const geometry=new THREE.BufferGeometry();
+  geometry.setAttribute('position',new THREE.Float32BufferAttribute(points,3));
+  const material=new THREE.MeshBasicMaterial({color:0xf8df72,toneMapped:false,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2});
+  return new THREE.Mesh(geometry,material);
+}
 
 export class WeaponPreview {
   constructor(host,{onLoading,onReady,onError,onAimChange,onInspectChange,onFrame}) {
@@ -38,14 +100,25 @@ export class WeaponPreview {
     this.controls.enablePan=false;
     this.controls.enableDamping=false;this.controls.addEventListener('change',()=>this.draw());
     this.applyInteractionLock();
-    host.addEventListener('wheel',e=>{if(!this.aiming)return;e.preventDefault();const units=e.deltaMode===1?16:e.deltaMode===2?host.clientHeight:1;this.camera.fov=THREE.MathUtils.clamp(this.camera.fov*Math.exp(e.deltaY*units*.0012),16,50);this.camera.updateProjectionMatrix();this.draw();},{passive:false});
+    host.addEventListener('wheel',e=>{if(!this.aiming)return;e.preventDefault();const units=e.deltaMode===1?16:e.deltaMode===2?host.clientHeight:1;this.zoomSight(this.camera.fov*Math.exp(e.deltaY*units*.0012));},{passive:false});
+    const canvas=this.renderer.domElement;
+    const gap=([a,b])=>Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);
+    let pinch=0;
+    canvas.addEventListener('touchstart',e=>{
+      pinch=this.aiming&&e.touches.length===2?gap(e.touches):0;
+    },{passive:true});
+    canvas.addEventListener('touchmove',e=>{
+      if(!this.aiming||e.touches.length!==2||!pinch)return;
+      const next=gap(e.touches);
+      if(next>0){this.zoomSight(this.camera.fov*pinch/next);pinch=next;}
+    },{passive:true});
     this.resizeObserver=new ResizeObserver(()=>this.resize());this.resizeObserver.observe(host);
     host.addEventListener('keydown',e=>{
       if(e.key==='Escape'){if(this.aiming){e.preventDefault();this.toggleAim();}else if(this.inspecting){e.preventDefault();this.setInspecting(false);}return;}
       if(!this.inspecting&&!this.overviewMode&&!this.aiming)return;
       if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','+','=','-'].includes(e.key))return;
       e.preventDefault();
-      if(this.aiming){if(['+','=','-'].includes(e.key)){this.camera.fov=THREE.MathUtils.clamp(this.camera.fov+(e.key==='-'?2:-2),16,50);this.camera.updateProjectionMatrix();this.draw();}return;}
+      if(this.aiming){if(['+','=','-'].includes(e.key))this.zoomSight(this.camera.fov*(e.key==='-'?1.12:1/1.12));return;}
       const offset=this.camera.position.clone().sub(this.controls.target);const s=new THREE.Spherical().setFromVector3(offset);
       if(e.key==='ArrowLeft')s.theta-=Math.PI/24;if(e.key==='ArrowRight')s.theta+=Math.PI/24;
       if(e.key==='ArrowUp')s.phi-=Math.PI/24;if(e.key==='ArrowDown')s.phi+=Math.PI/24;
@@ -58,7 +131,7 @@ export class WeaponPreview {
   }
   draw(){if(this.pending)return;this.pending=true;requestAnimationFrame(()=>{this.pending=false;this.renderer.render(this.scene,this.camera);this.events.onFrame?.();});}
   get paired(){return this.pistol?.twin?.visible&&!this.aiming&&!this.testPose;}
-  applyInteractionLock(){this.controls.enabled=(this.overviewMode||this.inspecting)&&!this.aiming;this.renderer.domElement.style.touchAction=this.controls.enabled?'none':'pan-y';}
+  applyInteractionLock(){this.controls.enabled=(this.overviewMode||this.inspecting)&&!this.aiming;this.renderer.domElement.style.touchAction=this.controls.enabled||this.aiming?'none':'pan-y';}
   setOverviewMode(enabled){
     if(this.overviewMode===enabled)return;
     this.setInspecting(false);this.exitAim();this.overviewMode=enabled;if(this.model)this.fit();
@@ -116,7 +189,7 @@ export class WeaponPreview {
       if(weapon.id==='m4'){
         this.optic=root.getObjectByName('ATT_Optic');this.reticle=root.getObjectByName('OPT_Reticle');
         if(!this.optic||!this.reticle)throw new Error('Das M4-Visier konnte nicht zugeordnet werden.');
-        this.reticle.traverse(n=>{if(!n.isMesh)return;const g=n.geometry.clone();g.computeBoundingBox();const c=g.boundingBox.getCenter(new THREE.Vector3());g.translate(-c.x,-c.y,-c.z);g.scale(1.5,1.5,1.5);g.translate(c.x,c.y,c.z);n.geometry=g;});
+        this.reticle.traverse(n=>{if(!n.isMesh)return;const g=n.geometry.clone();g.computeBoundingBox();const c=g.boundingBox.getCenter(new THREE.Vector3());g.translate(-c.x,-c.y,-c.z);g.scale(3.2,3.2,3.2);g.translate(c.x,c.y,c.z);n.geometry=g;});
       }else if(isPistol){
         this.pistol=preparePistol(root);this.optic=this.pistol.optic;this.reticle=this.pistol.reticle;
       }
@@ -171,29 +244,51 @@ export class WeaponPreview {
   }
   resetView(){this.side=DEFAULT_SIDE;this.fit();}
   flip(){if(!this.overviewMode&&!this.inspecting)return;this.side*=-1;this.fit();}
+  zoomSight(fov){
+    this.camera.fov=THREE.MathUtils.clamp(fov,this.sightFov*.53,Math.min(60,this.sightFov*2.15));
+    this.camera.updateProjectionMatrix();this.draw();
+  }
   toggleAim(){
     if(this.aiming){this.exitAim();this.draw();return;}
-    if(!this.model||!this.optic?.visible||!this.reticle)return;
+    if(!this.model)return;
     this.setInspecting(false);
+    const dot=this.optic?.visible&&!!this.reticle;
     let target,position,fov;
-    if(this.pistol){
+    if(!dot){
+      const pose=ironPose(this.model);
+      if(!pose)return;
+      ({position,target,fov}=pose);
+    }else if(this.pistol){
       target=this.reticle.getWorldPosition(new THREE.Vector3());
-      position=target.clone().add(new THREE.Vector3(-.111,0,0));fov=21;
+      position=target.clone().add(new THREE.Vector3(-.111,0,0));fov=29;
     }else{
       const owner=this.model.getObjectByName('M4_GameAsset'),data=owner?.userData;
-      if(!Array.isArray(data?.optic_eye_gltf)||!Array.isArray(data?.optic_target_gltf))return;
+      if(!Array.isArray(data?.optic_eye_gltf)||!Array.isArray(data?.optic_target_gltf)||!Array.isArray(data?.optic_rear_gltf))return;
       target=owner.localToWorld(new THREE.Vector3().fromArray(data.optic_target_gltf));
       const eye=owner.localToWorld(new THREE.Vector3().fromArray(data.optic_eye_gltf));
       const rear=owner.localToWorld(new THREE.Vector3().fromArray(data.optic_rear_gltf));
-      position=rear.addScaledVector(target.clone().sub(eye).normalize(),.00682);fov=34.53798914;
+      // The rear anchor is on the rim. Frame the tube and controls from behind it.
+      const bounds=new THREE.Box3().setFromObject(this.optic,true);
+      const halfWidth=Math.max(bounds.max.z-rear.z,rear.z-bounds.min.z);
+      const halfFrame=Math.max(bounds.max.y-rear.y,halfWidth/this.camera.aspect);
+      fov=34;
+      const distance=halfFrame/(.60*Math.tan(THREE.MathUtils.degToRad(fov*.5)));
+      position=rear.addScaledVector(eye.clone().sub(target).normalize(),distance);
     }
     this.savedCamera={position:this.camera.position.clone(),target:this.controls.target.clone(),fov:this.camera.fov,near:this.camera.near,far:this.camera.far,width:this.host.clientWidth,height:this.host.clientHeight};
+    this.sightFov=fov;
     this.camera.position.copy(position);
     this.controls.target.copy(target);this.camera.fov=fov;this.camera.near=.0005;this.camera.updateProjectionMatrix();this.camera.lookAt(target);
-    this.controls.enabled=false;this.reticle.visible=true;this.aiming=true;this.events.onAimChange(true);this.draw();
+    if(dot)this.reticle.visible=true;
+    else {
+      this.paint=sightPaint(this.model,this.camera,this.weapon.id);
+      if(this.paint)this.scene.add(this.paint);
+    }
+    this.aiming=true;this.applyInteractionLock();this.events.onAimChange(true);this.draw();
   }
   exitAim(){
     if(!this.aiming)return;this.aiming=false;if(this.reticle)this.reticle.visible=false;
+    if(this.paint){this.scene.remove(this.paint);this.paint.geometry.dispose();this.paint.material.dispose();this.paint=null;}
     if(this.savedCamera){this.camera.position.copy(this.savedCamera.position);this.controls.target.copy(this.savedCamera.target);this.camera.fov=this.savedCamera.fov;this.camera.near=this.savedCamera.near;this.camera.far=this.savedCamera.far;this.camera.updateProjectionMatrix();this.applyInteractionLock();this.controls.update();}
     this.events.onAimChange(false);
     if(this.savedCamera&&(this.savedCamera.width!==this.host.clientWidth||this.savedCamera.height!==this.host.clientHeight))this.fit();
@@ -204,6 +299,6 @@ export class WeaponPreview {
     return {weapon:this.weapon?.id,modelLoaded:!!this.model,request:this.request,visibleMeshNames:visible,opticVisible:!!this.optic?.visible,reticleVisible:!!this.reticle?.visible,aiming:this.aiming,overview:this.overviewMode,inspect:this.inspecting,viewMode:this.aiming?'aim':this.inspecting?'inspect':this.overviewMode?'orbit':'edit',orbitEnabled:this.controls.enabled,fov:this.camera.fov,
       ironVisible:this.pistol?this.pistol.irons.some(n=>n.visible):this.weapon?.id==='m4'?['PART_FrontSight','PART_RearSight'].some(n=>this.model?.getObjectByName(n)?.visible):null,
       camera:this.camera.position.toArray(),target:this.controls.target.toArray(),attachmentTargets:this.projectMounts(),
-      reticleNdc:this.reticle&&this.aiming?new THREE.Box3().setFromObject(this.reticle,true).getCenter(new THREE.Vector3()).project(this.camera).toArray():null};
+      reticleNdc:this.reticle?.visible&&this.aiming?new THREE.Box3().setFromObject(this.reticle,true).getCenter(new THREE.Vector3()).project(this.camera).toArray():null};
   }
 }

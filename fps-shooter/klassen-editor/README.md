@@ -1,5 +1,12 @@
 # Thilogic · FPS Shooter · Klassen Editor
 
+R28 opens Iron Sight on the five base models and frames the mounted
+M4 and P17 optics from behind. Zoom out to see the housing and weapon.
+The iron sight accents follow the original meshes in the aiming view.
+Only available upgrades appear in the loadout and parts catalog. Saved
+slot keys remain compatible. The matte P17 laser replaces the earlier
+visual in all twelve supported combinations with unchanged game values.
+
 R27 shows the base model for every entry in the weapon picker, including
 the current weapon. Its thumbnail, loading image, 3D view and pistol test
 use the factory configuration. Returning to the loadout or picking the
