@@ -1,5 +1,18 @@
 # Thilogic · FPS Shooter · Klassen Editor
 
+R24 adds four optional P17 upgrades in the existing secondary loadout.
+Trigger allows held fire. Akimbo alternates two P17 models with independent
+magazines. Fast Mag takes the same slot as the existing magazine extension.
+Laser tightens the hip-fire pattern. Pistols retain two upgrades and a
+separate sight. All 42 legal configurations have individual preview images.
+
+The P17 Testen button opens an editor-only shooting range. Click, tap or
+press Space to fire. R or Nachladen reloads. Escape or Zurück restores the
+3D view. Test ammo and shot marks never persist in the class bank. The
+provisional balance uses 17 rounds per pistol (24 with extension), 1.6 s
+to reload (1.0 s with Fast Mag), and 35% less radial spread with Laser.
+The range shares the editor renderer. No external game runtime is connected.
+
 R23 adds the P17 Einsatz set. R1 replaces both iron sights while equipped.
 The suppressor and magazine extension use the two independent attachment
 slots. Existing classes keep their selections and the same storage keys.

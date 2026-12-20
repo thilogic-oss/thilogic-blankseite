@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {addPistolParts,updatePair} from './p17-parts.js?v=24';
 
 // The same studio treatment as the approved Einsatz comparison.
 export function pistolLights(){
@@ -34,5 +35,17 @@ export function preparePistol(root){
   reticle.position.copy(c);reticle.material.dispose();
   reticle.material=new THREE.MeshBasicMaterial({color:0xff3026,toneMapped:false});
   reticle.renderOrder=1;reticle.visible=false;
-  return {optic,reticle,barrel,ammo,irons};
+  return {optic,reticle,barrel,ammo,irons,...addPistolParts(root)};
+}
+
+export function equipPistol(p,equipment){
+  p.optic.visible=equipment.optic==='r1';p.reticle.visible=false;
+  for(const iron of p.irons)iron.visible=!p.optic.visible;
+  p.barrel.visible=equipment.barrel==='suppressor02';
+  p.ammo.visible=equipment.ammo==='extension02';
+  p.fastMag.visible=equipment.ammo==='fastMag';
+  p.trigger.visible=equipment.trigger==='holdTrigger';
+  for(const part of p.originals)part.visible=!p.trigger.visible;
+  p.laser.visible=equipment.laser==='laser';
+  updatePair(p,equipment.akimbo==='akimbo');
 }

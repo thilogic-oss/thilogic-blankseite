@@ -1,7 +1,7 @@
 export const weapons = [
   {id:'m4',name:'M4',category:'Sturmgewehr',short:'STG',model:'assets/m4.glb',image:'assets/m4.webp?v=22',standard:{optic:'Kimme und Korn',grip:'Standard-Griffstück',foregrip:'Standard-Handschutz',stock:'Standard-Schaft',ammo:'Standardmagazin',barrel:'Standardlauf'}},
   {id:'mp5',name:'MP5',category:'Maschinenpistole',short:'MP',model:'assets/mp5.glb',image:'assets/mp5.webp?v=22',standard:{optic:'Kimme und Korn',grip:'Standard-Griffstück',foregrip:'Standard-Handschutz',stock:'Standard-Schaft',ammo:'Standardmagazin',barrel:'Standardlauf'}},
-  {id:'p17',name:'P17',category:'Pistole',short:'P',model:'assets/p17.glb',image:'assets/p17.webp?v=22',rotationY:0,standard:{optic:'Kimme und Korn',grip:'Standard-Griffstück',trigger:'Standardabzug',ammo:'Standardmagazin',barrel:'Standardlauf'}},
+  {id:'p17',name:'P17',category:'Pistole',short:'P',model:'assets/p17.glb',image:'assets/p17.webp?v=22',rotationY:0,standard:{optic:'Kimme und Korn',grip:'Standard-Griffstück',trigger:'Standardabzug',akimbo:'Einzelpistole',laser:'Ohne Laser',ammo:'Standardmagazin',barrel:'Standardlauf'}},
   {id:'kar',name:'Kar',category:'Repetiergewehr',short:'REP',model:'assets/kar.glb',image:'assets/kar.webp?v=22',standard:{optic:'Kimme und Korn',grip:'Integriertes Griffstück',foregrip:'Standard-Vorderschaft',stock:'Holzschaft',ammo:'Standardmagazin',barrel:'Standardlauf'}},
   {id:'double',name:'Doppelflinte',category:'Schrotflinte',short:'SG',model:'assets/double.glb',image:'assets/double.webp?v=22',standard:{optic:'Kornschiene',grip:'Integriertes Griffstück',foregrip:'Standard-Vorderschaft',stock:'Holzschaft',ammo:'Standardmagazin',barrel:'Standard-Laufpaar'}}
 ];
@@ -18,12 +18,26 @@ export const upgrades = {
   p17:{
     optic:{id:'r1',label:'R1 Rotpunkt',short:'R1',image:'assets/p17-einsatz/optic.webp'},
     barrel:{id:'suppressor02',label:'Schalldämpfer',image:'assets/p17-einsatz/barrel.webp'},
-    ammo:{id:'extension02',label:'Magazinerweiterung',image:'assets/p17-einsatz/ammo.webp'}
+    trigger:{id:'holdTrigger',label:'Trigger',effect:'Gedrückt halten für Dauerfeuer',image:'assets/p17-upgrades/trigger.webp'},
+    akimbo:{id:'akimbo',label:'Akimbo',effect:'Zwei Pistolen im Wechsel',image:'assets/p17-upgrades/akimbo.webp'},
+    laser:{id:'laser',label:'Laser',effect:'Weniger Streuung aus der Hüfte',image:'assets/p17-upgrades/laser.webp'},
+    ammo:[
+      {id:'extension02',label:'Magazinerweiterung',image:'assets/p17-einsatz/ammo.webp'},
+      {id:'fastMag',label:'Fast Mag',effect:'Schneller nachladen',image:'assets/p17-upgrades/fastMag.webp'}
+    ]
   }
 };
+export function upgradeOptions(id,field){
+  const choices=upgrades[id]?.[field];
+  return Array.isArray(choices)?choices:choices?[choices]:[];
+}
+export const selectedUpgrade=(id,field,value)=>upgradeOptions(id,field).find(o=>o.id===value);
+// The first three bits are the existing Einsatz preview filenames.
+export const p17Bits=[['optic','r1'],['barrel','suppressor02'],['ammo','extension02'],['trigger','holdTrigger'],['akimbo','akimbo'],['ammo','fastMag'],['laser','laser']];
 export function weaponImage(weapon,attachments){
   if(weapon.id!=='p17'||!attachments)return weapon.image;
-  const mask=['optic','barrel','ammo'].reduce((bits,key,i)=>bits|(attachments[key]===upgrades.p17[key].id?1<<i:0),0);
+  const mask=p17Bits.reduce((bits,[key,value],i)=>bits|(attachments[key]===value?1<<i:0),0);
+  if(mask>=8)return 'assets/p17-upgrades/p17-'+mask+'.webp';
   return mask?'assets/p17-einsatz/p17-'+mask+'.webp':weapon.image;
 }
 export const slots = [
@@ -32,12 +46,14 @@ export const slots = [
   {id:'foregrip',name:'Vordergriff',planned:'Zusätzliche Vordergriffe'},
   {id:'stock',name:'Schaft',planned:'Alternative Schäfte'},
   {id:'trigger',name:'Trigger',planned:'Alternative Abzüge'},
+  {id:'akimbo',name:'Akimbo'},
+  {id:'laser',name:'Laser'},
   {id:'ammo',name:'Magazin',planned:'Weitere Magazine'},
   {id:'barrel',name:'Lauf',planned:'Alternative Läufe'}
 ];
 export const slotsForWeapon = id => {
   const pistol=classForWeapon(id)?.id==='pistol';
-  return slots.filter(s=>pistol ? s.id!=='foregrip'&&s.id!=='stock' : s.id!=='trigger');
+  return slots.filter(s=>pistol ? s.id!=='foregrip'&&s.id!=='stock' : !['trigger','akimbo','laser'].includes(s.id));
 };
 export const defaults = (weaponId='m4') => Object.fromEntries(slotsForWeapon(weaponId).map(s=>[s.id,'standard']));
 export const MAX_ATTACHMENTS=3;
@@ -54,6 +70,7 @@ export function planAttachmentChange(weaponId,current,field,value,replaceField=n
   const allowed=slotsForWeapon(weaponId).map(s=>s.id);
   if(!weapons.some(w=>w.id===weaponId)||!allowed.includes(field)||typeof value!=='string'||!value||replaceField&&!allowed.includes(replaceField))return {ok:false,reason:'Diese Kategorie passt nicht zu dieser Waffe.'};
   const equipped=equippedAttachments(weaponId,current);
+  if(value!=='standard'&&!selectedUpgrade(weaponId,field,value))return {ok:false,reason:'Aufsatz nicht verfügbar.'};
   if(replaceField&&(replaceField==='optic'? !current?.optic||current.optic==='standard':!equipped.includes(replaceField)))return {ok:false,reason:'Der gewählte Aufsatz ist nicht mehr belegt.'};
   if(replaceField&&(replaceField==='optic')!==(field==='optic'))return {ok:false,reason:'Das Visier hat einen eigenen Platz.'};
   if(replaceField!==field&&equipped.includes(field)&&value!=='standard')return {ok:false,reason:'Diese Kategorie ist bereits an einem anderen Platz belegt.'};
@@ -69,8 +86,9 @@ export function validLoadout(value) {
   // Normalize old category sets to this weapon's class policy. Only pistols
   // retain Trigger; other classes regain stock. Names, IDs and RDO survive.
   const attachments=defaults(value.weapon);
-  for(const [field,option] of Object.entries(upgrades[value.weapon]||{})){
-    if(value.attachments?.[field]===option.id)attachments[field]=option.id;
+  for(const field of Object.keys(attachments)){
+    const option=selectedUpgrade(value.weapon,field,value.attachments?.[field]);
+    if(option)attachments[field]=option.id;
   }
   for(const field of equippedAttachments(value.weapon,attachments).slice(attachmentLimit(value.weapon)))attachments[field]='standard';
   return {id:typeof value.id==='string' ? value.id.slice(0,100) : null,name:typeof value.name==='string' ? value.name.slice(0,40) : 'Klasse',weapon:value.weapon,attachments};

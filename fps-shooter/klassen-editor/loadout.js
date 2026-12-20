@@ -1,4 +1,4 @@
-import {validLoadout,defaults,weaponAllowedInSlot} from './data.js?v=23';
+import {validLoadout,defaults,weaponAllowedInSlot} from './data.js?v=24';
 import {validEquipment} from './equipment.js?v=21';
 
 export const weaponSlots=[

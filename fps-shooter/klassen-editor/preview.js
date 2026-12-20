@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import {OrbitControls} from './assets/vendor/OrbitControls.js';
 import {GLTFLoader} from './assets/vendor/GLTFLoader.js';
 import {RoomEnvironment} from './assets/vendor/RoomEnvironment.js';
-import {pistolLights,preparePistol} from './p17.js?v=23';
+import {pistolLights,preparePistol,equipPistol} from './p17.js?v=24';
 
 // Refer to actual part groups or exported mount anchors. Fractions select a
 // position within the part's existing world bounds; no weapon geometry moves.
@@ -75,7 +75,7 @@ export class WeaponPreview {
       }else this.fit();
     }
   }
-  resize(){const w=Math.max(this.host.clientWidth,1),h=Math.max(this.host.clientHeight,1);this.renderer.setSize(w,h);this.camera.aspect=w/h;this.camera.updateProjectionMatrix();if(this.model&&!this.aiming)this.fit();else this.draw();}
+  resize(){const w=Math.max(this.host.clientWidth,1),h=Math.max(this.host.clientHeight,1);this.renderer.setSize(w,h);this.camera.aspect=w/h;this.camera.updateProjectionMatrix();if(this.testPose)this.testPose();else if(this.model&&!this.aiming)this.fit();else this.draw();}
   clear(){
     this.setInspecting(false);this.exitAim();++this.request;
     if(this.model){this.scene.remove(this.model);this.disposeModel(this.model);}
@@ -128,12 +128,7 @@ export class WeaponPreview {
       const equipped=equipment.optic==='rdo01';this.optic.visible=equipped;this.reticle.visible=false;
       for(const name of ['PART_FrontSight','PART_RearSight']){const part=this.model.getObjectByName(name);if(part)part.visible=!equipped;}
     }
-    if(this.pistol){
-      this.optic.visible=equipment.optic==='r1';this.reticle.visible=false;
-      for(const iron of this.pistol.irons)iron.visible=!this.optic.visible;
-      this.pistol.barrel.visible=equipment.barrel==='suppressor02';
-      this.pistol.ammo.visible=equipment.ammo==='extension02';
-    }
+    if(this.pistol)equipPistol(this.pistol,equipment);
     this.refreshMountPoints();this.draw();
   }
   refreshMountPoints(){
