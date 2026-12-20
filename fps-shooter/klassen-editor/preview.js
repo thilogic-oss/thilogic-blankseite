@@ -29,7 +29,13 @@ function ironPose(root){
     const position=world(from),target=world(to);
     const rear=root.getObjectByName('PART_RearSight')??root.getObjectByName('RearSight');
     let fov=16;
-    if(rear){
+    if(rear&&node.name==='M4_GameAsset'){
+      // Reuse the standalone M4 viewer's close view along the built-in
+      // sight line. The rear support stays behind the inspection camera.
+      const forward=target.clone().sub(position).normalize();
+      const rearOffset=rear.getWorldPosition(new THREE.Vector3()).sub(position).dot(forward);
+      position.addScaledVector(forward,rearOffset+.00682);
+    }else if(rear){
       const box=new THREE.Box3().setFromObject(rear,true);
       const direction=target.clone().sub(position).normalize();
       const width=box.max.z-box.min.z;
@@ -41,41 +47,6 @@ function ironPose(root){
     pose={position,target,fov};
   });
   return pose;
-}
-
-// Project the contrast paint once onto the visible sight faces. The resulting
-// triangles stay on the model in world space while the camera zooms.
-function sightPaint(root,camera,id){
-  const front=root.getObjectByName('PART_FrontSight')??root.getObjectByName('FrontSight');
-  if(!front)return null;
-  const rear=root.getObjectByName('PART_RearSight')??root.getObjectByName('RearSight');
-  const points=[],ray=new THREE.Raycaster(),ndc=new THREE.Vector2();
-  camera.updateMatrixWorld(true);
-  function stripe(part,x,y,width,height){
-    if(!part)return;
-    const shape=[],r=width/2,stem=(height-width)/2;
-    for(let i=0;i<18;i++){
-      const theta=(i%9)*Math.PI/8+(i<9?0:Math.PI);
-      ndc.set(2*(x+r*Math.cos(theta))/camera.aspect,2*(y+(i<9?stem:-stem)+r*Math.sin(theta)));
-      ray.setFromCamera(ndc,camera);
-      const hit=ray.intersectObject(part,true)[0];
-      if(!hit)return;
-      shape.push(hit.point);
-    }
-    for(let i=2;i<shape.length;i++)for(const p of [shape[0],shape[i-1],shape[i]])points.push(p.x,p.y,p.z);
-  }
-  if(id==='p17'){
-    for(const side of [-1,1])stripe(rear,side*.17,-.043,.025,.055);
-    stripe(front,0,-.031,.02,.044);
-  }else if(id==='m4'){
-    for(const side of [-1,1])stripe(rear,side*.223,.031,.016,.06);
-    stripe(front,0,-.007,.003,.01);
-  }else stripe(front,0,-.017,.005,.028);
-  if(!points.length)return null;
-  const geometry=new THREE.BufferGeometry();
-  geometry.setAttribute('position',new THREE.Float32BufferAttribute(points,3));
-  const material=new THREE.MeshBasicMaterial({color:0xf8df72,toneMapped:false,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2});
-  return new THREE.Mesh(geometry,material);
 }
 
 export class WeaponPreview {
@@ -280,15 +251,10 @@ export class WeaponPreview {
     this.camera.position.copy(position);
     this.controls.target.copy(target);this.camera.fov=fov;this.camera.near=.0005;this.camera.updateProjectionMatrix();this.camera.lookAt(target);
     if(dot)this.reticle.visible=true;
-    else {
-      this.paint=sightPaint(this.model,this.camera,this.weapon.id);
-      if(this.paint)this.scene.add(this.paint);
-    }
     this.aiming=true;this.applyInteractionLock();this.events.onAimChange(true);this.draw();
   }
   exitAim(){
     if(!this.aiming)return;this.aiming=false;if(this.reticle)this.reticle.visible=false;
-    if(this.paint){this.scene.remove(this.paint);this.paint.geometry.dispose();this.paint.material.dispose();this.paint=null;}
     if(this.savedCamera){this.camera.position.copy(this.savedCamera.position);this.controls.target.copy(this.savedCamera.target);this.camera.fov=this.savedCamera.fov;this.camera.near=this.savedCamera.near;this.camera.far=this.savedCamera.far;this.camera.updateProjectionMatrix();this.applyInteractionLock();this.controls.update();}
     this.events.onAimChange(false);
     if(this.savedCamera&&(this.savedCamera.width!==this.host.clientWidth||this.savedCamera.height!==this.host.clientHeight))this.fit();

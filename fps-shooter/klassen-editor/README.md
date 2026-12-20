@@ -1,5 +1,11 @@
 # Thilogic · FPS Shooter · Klassen Editor
 
+R30 uses the unpainted factory sights of each model. The M4 sight
+view starts at the same close inspection position as the original
+model viewer. Zoom changes the camera field of view. The optic picker
+lists add-ons only. Removing an equipped optic with "Ohne" restores
+the iron sight view and frees the slot.
+
 R29 keeps three general attachment slots on every primary and two on
 pistols, plus one separate sight slot each. In the class preview and
 editor, empty slots stay visible regardless of catalog size. A slot
