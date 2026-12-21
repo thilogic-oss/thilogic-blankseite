@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {bindM4,equipM4} from './m4-parts.js?v=44';
+import {bindM4,equipM4} from './m4-parts.js?v=45';
 import {ironSightFov,ppshSightPose} from './ppsh-sight.js?v=43';
 import {OrbitControls} from './assets/vendor/OrbitControls.js';
 import {GLTFLoader} from './assets/vendor/GLTFLoader.js';
@@ -172,7 +172,7 @@ export class WeaponPreview {
       const loader=new GLTFLoader(),isPistol=weapon.id==='p17';
       const urls=isPistol?[weapon.model,'assets/p17-einsatz/parts.glb?v=25']:[weapon.model];
       if(weapon.id==='ppsh41')urls.push(weapon.drumModel);
-      if(weapon.partsModel)urls.push(weapon.partsModel);
+      if(weapon.partModels)urls.push(...weapon.partModels);
       const results=await Promise.allSettled(urls.map(url=>loader.loadAsync(url)));
       const failure=results.find(r=>r.status==='rejected');
       if(ticket!==this.request||failure){
@@ -181,7 +181,7 @@ export class WeaponPreview {
         return;
       }
       const root=results[0].value.scene;root.rotation.y=weapon.rotationY??-Math.PI/2;
-      if(results.length>1)root.add(results[1].value.scene);
+      for(const part of results.slice(1))root.add(part.value.scene);
       this.lights.visible=!isPistol;this.pistolLights.visible=isPistol;
       this.scene.environmentRotation.y=isPistol ? .5 : 0;
       const nickel=weapon.id==='rv06';
