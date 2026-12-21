@@ -51,7 +51,7 @@
 #bonus-dialog label img{height:74px;width:100%;min-width:0;object-fit:contain}
 #bonus-dialog label:is(:hover,:focus-within){border-color:var(--gold)}
 #bonus-dialog label:has(:checked){background:#40372b;border-color:#deb68a;color:#ffddae;box-shadow:inset 0 -3px #deb68a}
-#bonus-dialog label:has(:checked)::after{content:"âˆ’";position:absolute;top:4px;right:4px;width:17px;height:17px;line-height:15px;text-align:center;background:#deb68a;color:#201809;font-size:22px}
+#bonus-dialog label:has(:checked)::after{content:"\2212";position:absolute;top:4px;right:4px;width:17px;height:17px;line-height:15px;text-align:center;background:#deb68a;color:#201809;font-size:22px}
 #bonus-dialog footer{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);gap:8px;padding-top:16px}
 #bonus-dialog .button{font:400 18px/1 var(--game-ui-font);border-radius:3px;min-height:40px;padding:9px 16px}
 #bonus-apply{color:#141816;background:var(--gold);border:1px solid var(--gold)}
