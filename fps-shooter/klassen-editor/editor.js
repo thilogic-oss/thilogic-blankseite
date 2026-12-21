@@ -1,8 +1,8 @@
-import {weapons,weaponClasses,classForWeapon,availableSlots,defaults,attachmentLimit,weaponAllowedInSlot,equippedAttachments,planAttachmentChange,upgrades,weaponImage,upgradeOptions,selectedUpgrade} from './data.js?v=45';
-import {weaponSlots,CLASS_STORE as STORE,CLASS_DRAFT as DRAFT,LEGACY_STORE,LEGACY_DRAFT,newClass,validClass} from './loadout.js?v=45';
-import {CLASS_BANK_STORE,CLASS_COUNT,createClassBank} from './class-bank.js?v=45';
+import {weapons,weaponClasses,classForWeapon,availableSlots,defaults,attachmentLimit,weaponAllowedInSlot,equippedAttachments,planAttachmentChange,upgrades,weaponImage,upgradeOptions,selectedUpgrade} from './data.js?v=46';
+import {weaponSlots,CLASS_STORE as STORE,CLASS_DRAFT as DRAFT,LEGACY_STORE,LEGACY_DRAFT,newClass,validClass} from './loadout.js?v=46';
+import {CLASS_BANK_STORE,CLASS_COUNT,createClassBank} from './class-bank.js?v=46';
 import {equipmentItems,equipmentSlots,equipmentFor} from './equipment.js?v=34';
-import {WeaponPreview} from './preview.js?v=45';
+import {WeaponPreview} from './preview.js?v=46';
 import {openPistolTest} from './p17-test.js?v=39';
 const $=id=>document.getElementById(id);
 let classLoadout=newClass(),activeWeaponSlot='primary',saved=[],picker=null;

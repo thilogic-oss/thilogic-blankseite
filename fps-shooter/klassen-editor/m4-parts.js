@@ -14,13 +14,13 @@ export const m4Upgrades={
   optic:{id:'rdo01',label:'RDO-01 Rotpunkt',short:'RDO-01',image:'assets/optics/rdo01.webp'}
 };
 for(const [,field,id,label,node,effect] of catalog){
-  (m4Upgrades[field]??=[]).push({id,label,node,effect,image:dir+id+'.webp'});
+  (m4Upgrades[field]??=[]).push({id,label,node,effect,image:dir+id+'.webp'+(id==='angled45'?'?v=46':'')});
 }
 export function m4Image(weapon,attachments){
   const mask=catalog.reduce((value,[flag,field,id])=>attachments?.[field]===id?value|flag:value,0);
   const dot=attachments?.optic==='rdo01';
   if(!mask)return dot?'assets/optics/m4-rdo01.webp':weapon.image;
-  return dir+'loadout-'+(mask|(dot?128:0))+'.webp';
+  return dir+'loadout-'+(mask|(dot?128:0))+'.webp'+(mask&256?'?v=46':'');
 }
 export function bindM4(root){
   const get=name=>{

@@ -1,7 +1,7 @@
-import {m4Upgrades,m4Image} from './m4-parts.js?v=45';
+import {m4Upgrades,m4Image} from './m4-parts.js?v=46';
 
 export const weapons = [
-  {id:'m4',name:'M4',category:'Sturmgewehr',short:'STG',model:'assets/m4.glb',partModels:['assets/m4-upgrades/parts.glb','assets/m4-upgrades/angled45.glb'],image:'assets/m4.webp?v=22',ironImage:'assets/optics/m4-iron.webp',standard:{optic:'Kimme und Korn',grip:'Standard-Griffstück',foregrip:'Standard-Handschutz',stock:'Standard-Schaft',ammo:'Standardmagazin',barrel:'Standardlauf'}},
+  {id:'m4',name:'M4',category:'Sturmgewehr',short:'STG',model:'assets/m4.glb',partModels:['assets/m4-upgrades/parts.glb','assets/m4-upgrades/angled45.glb?v=46'],image:'assets/m4.webp?v=22',ironImage:'assets/optics/m4-iron.webp',standard:{optic:'Kimme und Korn',grip:'Standard-Griffstück',foregrip:'Standard-Handschutz',stock:'Standard-Schaft',ammo:'Standardmagazin',barrel:'Standardlauf'}},
   {id:'mp5',name:'MP5',category:'Maschinenpistole',short:'MP',model:'assets/mp5.glb',image:'assets/mp5.webp?v=22',standard:{optic:'Kimme und Korn',grip:'Standard-Griffstück',foregrip:'Standard-Handschutz',stock:'Standard-Schaft',ammo:'Standardmagazin',barrel:'Standardlauf'}},
   {id:'ppsh41',name:'PPSh-41',category:'Maschinenpistole',short:'MP',model:'assets/ppsh41.glb?v=41',image:'assets/ppsh41.webp?v=41',rotationY:0,drumModel:'assets/ppsh41-drum.glb?v=41',standard:{optic:'Kimme und Korn',grip:'Integriertes Griffstück',foregrip:'Laufmantel',stock:'Holzschaft',ammo:'Standardmagazin',barrel:'Standardlauf'}},
   {id:'p17',name:'P17',category:'Pistole',short:'P',model:'assets/p17.glb',image:'assets/p17.webp?v=22',ironImage:'assets/optics/p17-iron.webp',rotationY:0,standard:{optic:'Kimme und Korn',grip:'Standard-Griffstück',trigger:'Standardabzug',akimbo:'Einzelpistole',laser:'Ohne Laser',ammo:'Standardmagazin',barrel:'Standardlauf'}},

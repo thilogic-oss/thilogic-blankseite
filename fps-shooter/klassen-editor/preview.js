@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {bindM4,equipM4} from './m4-parts.js?v=45';
+import {bindM4,equipM4} from './m4-parts.js?v=46';
 import {ironSightFov,ppshSightPose} from './ppsh-sight.js?v=43';
 import {OrbitControls} from './assets/vendor/OrbitControls.js';
 import {GLTFLoader} from './assets/vendor/GLTFLoader.js';
