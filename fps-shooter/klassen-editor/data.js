@@ -1,5 +1,7 @@
+import {m4Upgrades,m4Image} from './m4-parts.js?v=44';
+
 export const weapons = [
-  {id:'m4',name:'M4',category:'Sturmgewehr',short:'STG',model:'assets/m4.glb',image:'assets/m4.webp?v=22',ironImage:'assets/optics/m4-iron.webp',standard:{optic:'Kimme und Korn',grip:'Standard-Griffstück',foregrip:'Standard-Handschutz',stock:'Standard-Schaft',ammo:'Standardmagazin',barrel:'Standardlauf'}},
+  {id:'m4',name:'M4',category:'Sturmgewehr',short:'STG',model:'assets/m4.glb',partsModel:'assets/m4-upgrades/parts.glb',image:'assets/m4.webp?v=22',ironImage:'assets/optics/m4-iron.webp',standard:{optic:'Kimme und Korn',grip:'Standard-Griffstück',foregrip:'Standard-Handschutz',stock:'Standard-Schaft',ammo:'Standardmagazin',barrel:'Standardlauf'}},
   {id:'mp5',name:'MP5',category:'Maschinenpistole',short:'MP',model:'assets/mp5.glb',image:'assets/mp5.webp?v=22',standard:{optic:'Kimme und Korn',grip:'Standard-Griffstück',foregrip:'Standard-Handschutz',stock:'Standard-Schaft',ammo:'Standardmagazin',barrel:'Standardlauf'}},
   {id:'ppsh41',name:'PPSh-41',category:'Maschinenpistole',short:'MP',model:'assets/ppsh41.glb?v=41',image:'assets/ppsh41.webp?v=41',rotationY:0,drumModel:'assets/ppsh41-drum.glb?v=41',standard:{optic:'Kimme und Korn',grip:'Integriertes Griffstück',foregrip:'Laufmantel',stock:'Holzschaft',ammo:'Standardmagazin',barrel:'Standardlauf'}},
   {id:'p17',name:'P17',category:'Pistole',short:'P',model:'assets/p17.glb',image:'assets/p17.webp?v=22',ironImage:'assets/optics/p17-iron.webp',rotationY:0,standard:{optic:'Kimme und Korn',grip:'Standard-Griffstück',trigger:'Standardabzug',akimbo:'Einzelpistole',laser:'Ohne Laser',ammo:'Standardmagazin',barrel:'Standardlauf'}},
@@ -17,7 +19,7 @@ export const weaponClasses = [
 export const classForWeapon = id => weaponClasses.find(group=>group.weapons.includes(id));
 export const upgrades = {
   ppsh41:{ammo:{id:'drum41',label:'Trommelmagazin',image:'assets/ppsh41-drum.webp?v=41'}},
-  m4:{optic:{id:'rdo01',label:'RDO-01 Rotpunkt',short:'RDO-01',image:'assets/optics/rdo01.webp'}},
+  m4:m4Upgrades,
   p17:{
     optic:{id:'r1',label:'R1 Rotpunkt',short:'R1',image:'assets/optics/r1.webp'},
     barrel:{id:'suppressor02',label:'Schalldämpfer',image:'assets/p17-einsatz/barrel.webp?v=25'},
@@ -39,7 +41,7 @@ export const selectedUpgrade=(id,field,value)=>upgradeOptions(id,field).find(o=>
 export const p17Bits=[['optic','r1'],['barrel','suppressor02'],['ammo','extension02'],['trigger','holdTrigger'],['akimbo','akimbo'],['ammo','fastMag'],['laser','laser']];
 export function weaponImage(weapon,attachments){
   if(weapon.id==='ppsh41'&&attachments?.ammo==='drum41')return 'assets/ppsh41-with-drum.webp?v=41';
-  if(weapon.id==='m4'&&attachments?.optic==='rdo01')return 'assets/optics/m4-rdo01.webp';
+  if(weapon.id==='m4')return m4Image(weapon,attachments);
   if(weapon.id!=='p17'||!attachments)return weapon.image;
   const mask=p17Bits.reduce((bits,[key,value],i)=>bits|(attachments[key]===value?1<<i:0),0);
   if(mask>=8)return 'assets/p17-upgrades/p17-'+mask+'.webp'+(mask&64?'?v=28':mask&16?'?v=26':'');

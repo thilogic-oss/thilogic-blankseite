@@ -1,8 +1,8 @@
-import {weapons,weaponClasses,classForWeapon,availableSlots,defaults,attachmentLimit,weaponAllowedInSlot,equippedAttachments,planAttachmentChange,upgrades,weaponImage,upgradeOptions,selectedUpgrade} from './data.js?v=41';
-import {weaponSlots,CLASS_STORE as STORE,CLASS_DRAFT as DRAFT,LEGACY_STORE,LEGACY_DRAFT,newClass,validClass} from './loadout.js?v=41';
-import {CLASS_BANK_STORE,CLASS_COUNT,createClassBank} from './class-bank.js?v=41';
+import {weapons,weaponClasses,classForWeapon,availableSlots,defaults,attachmentLimit,weaponAllowedInSlot,equippedAttachments,planAttachmentChange,upgrades,weaponImage,upgradeOptions,selectedUpgrade} from './data.js?v=44';
+import {weaponSlots,CLASS_STORE as STORE,CLASS_DRAFT as DRAFT,LEGACY_STORE,LEGACY_DRAFT,newClass,validClass} from './loadout.js?v=44';
+import {CLASS_BANK_STORE,CLASS_COUNT,createClassBank} from './class-bank.js?v=44';
 import {equipmentItems,equipmentSlots,equipmentFor} from './equipment.js?v=34';
-import {WeaponPreview} from './preview.js?v=43';
+import {WeaponPreview} from './preview.js?v=44';
 import {openPistolTest} from './p17-test.js?v=39';
 const $=id=>document.getElementById(id);
 let classLoadout=newClass(),activeWeaponSlot='primary',saved=[],picker=null;
@@ -348,7 +348,7 @@ function renderPickerMenu(){
   shown=parts;
   updatePartCaption(w,parts);
   if(preview?.weapon?.id!==w.id||previewFailed)return;
-  const reframe=['akimbo','barrel','ammo'].some(field=>preview.equipment[field]!==parts[field]);
+  const reframe=['akimbo','barrel','ammo','stock'].some(field=>preview.equipment[field]!==parts[field]);
   preview.configure(parts);
   if(reframe)preview.fit();
   updateViewUi();

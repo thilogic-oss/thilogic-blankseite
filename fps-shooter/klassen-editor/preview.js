@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {bindM4,equipM4} from './m4-parts.js?v=44';
 import {ironSightFov,ppshSightPose} from './ppsh-sight.js?v=43';
 import {OrbitControls} from './assets/vendor/OrbitControls.js';
 import {GLTFLoader} from './assets/vendor/GLTFLoader.js';
@@ -158,12 +159,12 @@ export class WeaponPreview {
   clear(){
     this.setInspecting(false);this.exitAim();++this.request;
     if(this.model){this.scene.remove(this.model);this.disposeModel(this.model);}
-    this.model=null;this.weapon=null;this.equipment=null;this.pistol=null;this.optic=null;this.reticle=null;this.mountPoints={};this.draw();
+    this.model=null;this.weapon=null;this.equipment=null;this.m4=null;this.pistol=null;this.optic=null;this.reticle=null;this.mountPoints={};this.draw();
   }
   async load(weapon,equipment){
     this.setInspecting(false);this.exitAim();
     this.weapon=weapon;this.equipment={...equipment};this.mountPoints={};const ticket=++this.request;
-    this.pistol=null;this.optic=null;this.reticle=null;
+    this.m4=null;this.pistol=null;this.optic=null;this.reticle=null;
     this.exitAim();this.events.onLoading(weapon.name);
     if(this.model){this.scene.remove(this.model);this.disposeModel(this.model);this.model=null;}
     this.draw();
@@ -171,6 +172,7 @@ export class WeaponPreview {
       const loader=new GLTFLoader(),isPistol=weapon.id==='p17';
       const urls=isPistol?[weapon.model,'assets/p17-einsatz/parts.glb?v=25']:[weapon.model];
       if(weapon.id==='ppsh41')urls.push(weapon.drumModel);
+      if(weapon.partsModel)urls.push(weapon.partsModel);
       const results=await Promise.allSettled(urls.map(url=>loader.loadAsync(url)));
       const failure=results.find(r=>r.status==='rejected');
       if(ticket!==this.request||failure){
@@ -179,7 +181,7 @@ export class WeaponPreview {
         return;
       }
       const root=results[0].value.scene;root.rotation.y=weapon.rotationY??-Math.PI/2;
-      if(isPistol||weapon.id==='ppsh41')root.add(results[1].value.scene);
+      if(results.length>1)root.add(results[1].value.scene);
       this.lights.visible=!isPistol;this.pistolLights.visible=isPistol;
       this.scene.environmentRotation.y=isPistol ? .5 : 0;
       const nickel=weapon.id==='rv06';
@@ -199,6 +201,7 @@ export class WeaponPreview {
       });
       this.model=root;this.scene.add(root);root.updateMatrixWorld(true);
       if(weapon.id==='m4'){
+        this.m4=bindM4(root);
         this.optic=root.getObjectByName('ATT_Optic');this.reticle=root.getObjectByName('OPT_Reticle');
         if(!this.optic||!this.reticle)throw new Error('Das M4-Visier konnte nicht zugeordnet werden.');
         this.reticle.traverse(n=>{if(!n.isMesh)return;const g=n.geometry.clone();g.computeBoundingBox();const c=g.boundingBox.getCenter(new THREE.Vector3());g.translate(-c.x,-c.y,-c.z);g.scale(3.2,3.2,3.2);g.translate(c.x,c.y,c.z);n.geometry=g;});
@@ -211,6 +214,7 @@ export class WeaponPreview {
   configure(equipment){
     this.setInspecting(false);this.equipment={...equipment};this.exitAim();
     if(this.weapon?.id==='m4'&&this.model){
+      equipM4(this.m4,equipment);
       const equipped=equipment.optic==='rdo01';this.optic.visible=equipped;this.reticle.visible=false;
       for(const name of ['PART_FrontSight','PART_RearSight']){const part=this.model.getObjectByName(name);if(part)part.visible=!equipped;}
     }
@@ -225,7 +229,7 @@ export class WeaponPreview {
   refreshMountPoints(){
     this.mountPoints={};if(!this.model)return;this.model.updateMatrixWorld(true);
     for(const [id,original] of Object.entries(mountRules[this.weapon.id]||{})){
-      const part=this.pistol?.[id];
+      const part=this.pistol?.[id]??this.m4?.parts.find(p=>p.field===id&&p.model.visible)?.model;
       const rule=this.weapon.id==='ppsh41'&&id==='ammo'&&this.equipment.ammo==='drum41'?['P41_Drum']:part?.visible?[part.name]:id==='optic'&&this.weapon.id==='m4'&&this.equipment.optic==='rdo01'?['ATT_Optic']:original;
       if(!rule)continue;const object=this.model.getObjectByName(rule[0])||this.model.getObjectByName(THREE.PropertyBinding.sanitizeNodeName(rule[0]));if(!object)continue;
       let world;
