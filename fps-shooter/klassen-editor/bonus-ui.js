@@ -1,5 +1,5 @@
-import {weaponExpert,selectedUpgrade,weapons} from './data.js?v=47';
-import {planBonusChange,weaponSlots} from './loadout.js?v=47';
+import {bonusCatalog,bonusFor,selectedUpgrade,weapons} from './data.js?v=48';
+import {planBonusChange,weaponSlots} from './loadout.js?v=48';
 
 const $=id=>document.getElementById(id);
 const crest=`<svg class="expert-crest" aria-hidden="true" viewBox="0 0 74 86">
@@ -11,37 +11,96 @@ const crest=`<svg class="expert-crest" aria-hidden="true" viewBox="0 0 74 86">
  <path d="M15 42 37 53 59 42v6L37 60 15 48Zm5 13 17 9 17-9-3 6-14 9-14-9Z" fill="currentColor"/>
 </svg>`;
 
-export function bonusCell(id,editable=false){
- const active=id===weaponExpert.id;
- const cell=document.createElement('span');
- cell.className='expert-card'+(active?' is-active':'');
- cell.innerHTML=crest;
- const copy=document.createElement('span'),name=document.createElement('strong');
- name.textContent=active||editable?weaponExpert.name:'Ohne';
- copy.append(name);
- if(active||editable){
-  const effect=document.createElement('small');effect.textContent=weaponExpert.effect;copy.append(effect);
+const plus='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 4v16M4 12h16"/></svg>';
+const without='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><path d="m6 6 12 12"/></svg>';
+const icons={weaponExpert:crest};
+
+function fillCell(cell,id,index){
+ const option=bonusFor(id),label='Bonus '+(index+1);
+ cell.className='perk-tile'+(option?' is-active':'');
+ cell.dataset.bonusSlot=index;
+ cell.dataset.perk=id||'';
+ cell.title=label+' · '+(option?option.name+' · '+option.effect:'Ohne');
+ cell.setAttribute('aria-label',cell.title);
+ cell.innerHTML=option?icons[option.id]:plus;
+ if(option){
+  const name=document.createElement('strong');name.textContent=option.name;cell.append(name);
  }
- cell.append(copy);
- return cell;
+}
+
+export function bonusSummary(bonuses){
+ const row=document.createElement('div');row.className='bonus-row';
+ bonuses.forEach((id,index)=>{
+  const cell=document.createElement('span');cell.setAttribute('role','img');
+  fillCell(cell,id,index);row.append(cell);
+ });
+ return row;
 }
 
 export function initBonuses({getClass,canEdit,commit}){
- const button=$('bonus-button'),dialog=$('bonus-dialog'),list=$('bonus-content'),apply=$('bonus-apply');
- const refresh=()=>{
-  const bonus=getClass().bonus;
-  button.replaceChildren(bonusCell(bonus,true));
-  button.setAttribute('aria-pressed',String(bonus===weaponExpert.id));
-  button.title=bonus?'Waffenexperte ablegen':'Waffenexperte ausrüsten';
- };
- function toggle(){
+ const row=$('bonus-slots'),dialog=$('bonus-dialog'),list=$('bonus-content'),apply=$('bonus-apply');
+ const title=$('bonus-title'),rule=$('bonus-rule'),error=$('bonus-error');
+ let active=0;
+ function refresh(){
+  getClass().bonuses.forEach((id,index)=>{
+   let button=row.children[index];
+   if(!button){
+    button=document.createElement('button');button.type='button';
+    button.setAttribute('aria-haspopup','dialog');button.setAttribute('aria-controls',dialog.id);
+    button.addEventListener('click',()=>open(index));
+    button.addEventListener('contextmenu',event=>{
+     if(event.button!==2||event.pointerType==='touch'||!getClass().bonuses[index]||!canEdit()||dialog.open)return;
+     event.preventDefault();active=index;choose(getClass(),null);
+    });
+    row.append(button);
+   }
+   fillCell(button,id,index);
+  });
+ }
+ function open(index){
   if(!canEdit()||dialog.open)return;
-  const current=getClass(),requested=current.bonus?null:weaponExpert.id;
-  const plan=planBonusChange(current,requested);
-  if(plan.record){commit(plan.record);return;}
+  active=index;
+  const current=getClass(),installed=current.bonuses[index];
+  title.textContent='Bonus '+(index+1);
+  rule.hidden=error.hidden=apply.hidden=true;apply.onclick=null;
+  list.className='perk-options';list.replaceChildren();
+  for(const entry of [...bonusCatalog,{id:null,name:'Ohne'}]){
+   const {id,name,effect}=entry;
+   const source=id?current.bonuses.indexOf(id):-1;
+   const choice=document.createElement('button'),copy=document.createElement('span'),heading=document.createElement('strong');
+   choice.type='button';choice.dataset.perkChoice=id||'none';
+   choice.setAttribute('aria-pressed',String(installed===id));
+   choice.innerHTML=id?icons[id]:without;
+   heading.textContent=name;copy.append(heading);
+   if(effect){
+    const detail=document.createElement('small');detail.textContent=effect;copy.append(detail);
+   }
+   choice.append(copy);
+   if(source>=0&&source!==index){
+    const move=document.createElement('span');move.className='perk-move';
+    move.textContent=(installed?'Tauschen':'Verschieben')+' · '+(source+1)+' → '+(index+1);
+    choice.append(move);
+   }
+   choice.addEventListener('click',()=>choose(current,id));
+   list.append(choice);
+  }
+  dialog.showModal();
+ }
+ function choose(current,requested){
+  if(!canEdit()||getClass()!==current)return;
+  if(current.bonuses[active]===requested){dialog.close();return;}
+  const plan=planBonusChange(current,active,requested);
+  if(!plan)return;
+  if(plan.record){
+   if(commit(plan.record)){if(dialog.open)dialog.close();}
+   else error.hidden=false;
+   return;
+  }
   const picks={};
-  list.replaceChildren();apply.disabled=true;$('bonus-error').hidden=true;
-  $('bonus-rule').textContent=Object.keys(plan.choices).length===2?'Für jede Waffe einen Aufsatz zum Ablegen auswählen.':'Einen Aufsatz zum Ablegen auswählen.';
+  title.textContent=bonusFor(current.bonuses[active]).name+' ablegen';
+  list.className='';list.replaceChildren();apply.disabled=true;error.hidden=true;
+  apply.hidden=rule.hidden=false;
+  rule.textContent=Object.keys(plan.choices).length===2?'Für jede Waffe einen Aufsatz zum Ablegen auswählen.':'Einen Aufsatz zum Ablegen auswählen.';
   for(const {id,name} of weaponSlots){
    const fields=plan.choices[id];
    if(!fields)continue;
@@ -64,20 +123,16 @@ export function initBonuses({getClass,canEdit,commit}){
   }
   apply.onclick=()=>{
    if(!dialog.open||!canEdit()||getClass()!==current)return;
-   const next=planBonusChange(current,null,picks);
+   const next=planBonusChange(current,active,requested,picks);
    if(!next?.record)return;
    if(commit(next.record))dialog.close();
-   else $('bonus-error').hidden=false;
+   else error.hidden=false;
   };
-  dialog.showModal();
+  if(!dialog.open)dialog.showModal();
+  list.querySelector('input')?.focus({preventScroll:true});
  }
- button.addEventListener('click',toggle);
- button.addEventListener('contextmenu',event=>{
-  if(event.button!==2||event.pointerType==='touch'||!getClass().bonus)return;
-  event.preventDefault();toggle();
- });
  $('bonus-cancel').addEventListener('click',()=>dialog.close());
- dialog.addEventListener('close',()=>{apply.onclick=null;list.replaceChildren();button.focus({preventScroll:true});});
+ dialog.addEventListener('close',()=>{apply.onclick=null;list.replaceChildren();row.children[active]?.focus({preventScroll:true});});
  dialog.addEventListener('click',event=>{
   if(event.target!==dialog)return;
   const b=dialog.getBoundingClientRect();

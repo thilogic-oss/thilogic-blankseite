@@ -1,7 +1,7 @@
-import {weapons,weaponClasses,classForWeapon,availableSlots,defaults,attachmentLimit,weaponAllowedInSlot,equippedAttachments,planAttachmentChange,upgrades,weaponImage,upgradeOptions,selectedUpgrade} from './data.js?v=47';
-import {weaponSlots,CLASS_STORE as STORE,CLASS_DRAFT as DRAFT,LEGACY_STORE,LEGACY_DRAFT,newClass,validClass} from './loadout.js?v=47';
-import {CLASS_BANK_STORE,CLASS_COUNT,createClassBank} from './class-bank.js?v=47';
-import {bonusCell,initBonuses} from './bonus-ui.js?v=47';
+import {weapons,weaponClasses,classForWeapon,availableSlots,defaults,attachmentLimit,weaponAllowedInSlot,equippedAttachments,planAttachmentChange,upgrades,weaponImage,upgradeOptions,selectedUpgrade} from './data.js?v=48';
+import {weaponSlots,CLASS_STORE as STORE,CLASS_DRAFT as DRAFT,LEGACY_STORE,LEGACY_DRAFT,newClass,validClass} from './loadout.js?v=48';
+import {CLASS_BANK_STORE,CLASS_COUNT,createClassBank} from './class-bank.js?v=48';
+import {bonusSummary,initBonuses} from './bonus-ui.js?v=48';
 import {equipmentItems,equipmentSlots,equipmentFor} from './equipment.js?v=34';
 import {WeaponPreview} from './preview.js?v=46';
 import {openPistolTest} from './p17-test.js?v=39';
@@ -72,7 +72,7 @@ function previewClass(index,internal=false){
   row.append(element('h3',null,slot.id==='primary'?'Primär':'Sekundär'));
   const art=element('div','preview-weapon-tile');art.setAttribute('role','img');art.setAttribute('aria-label',w.name);weaponArtwork(art,w,selected.attachments);row.append(art);
   const groups=element('div','preview-attachment-groups'),extras=equippedAttachments(w.id,selected.attachments);
-  for(const [label,fields] of [['Visier',['optic']],['Aufsätze',Array.from({length:attachmentLimit(w.id,classLoadout.bonus)},(_,i)=>extras[i]||null)]]){
+  for(const [label,fields] of [['Visier',['optic']],['Aufsätze',Array.from({length:attachmentLimit(w.id,classLoadout.bonuses)},(_,i)=>extras[i]||null)]]){
    const group=element('div','preview-slot-group');group.classList.toggle('preview-general-slots',label==='Aufsätze');group.append(element('h4',null,label));const cells=element('div','preview-slot-cells');
    for(const [index,field] of fields.entries()){
     const filled=field&&selected.attachments[field]!=='standard',cell=element('span','preview-slot');
@@ -96,7 +96,7 @@ function previewClass(index,internal=false){
   slot.append(element('h4',null,label),cell);gear.append(slot);
  }
  const summaryBonus=element('div','preview-future-slot summary-bonus');
- summaryBonus.append(element('h4',null,'Boni'),bonusCell(classLoadout.bonus));
+ summaryBonus.append(element('h4',null,'Boni'),bonusSummary(classLoadout.bonuses));
  gear.append(summaryBonus);equipment.append(gear);
  const primary=weapons.find(w=>w.id===classLoadout.weapons.primary.weapon),hero=element('div','class-preview-hero'),heroTitle=element('h3',null,primary.name),image=element('img');image.src=weaponImage(primary,classLoadout.weapons.primary.attachments);image.width=934;image.height=366;image.alt=primary.name;hero.append(heroTitle,image);
  layout.append(equipment,hero);summary.append(layout);
@@ -136,7 +136,7 @@ function enterClassNow(index){
  leaveFreeView();editingClassIndex=index;previewClassIndex=index;classLoadout=classBank[index];activeWeaponSlot='primary';activeEquipmentSlot=null;picker=null;screen='edit';document.body.classList.add('editing-class');
  $('class-chooser').hidden=true;$('loadout-overview').hidden=false;$('class-management').hidden=false;document.querySelector('.skip-link').href='#loadout-overview';
  renderAll();const record=saved.find(r=>r.id&&r.id===classLoadout.id);
- $('save-state').textContent=record&&record.name===classLoadout.name&&JSON.stringify(record.weapons)===JSON.stringify(classLoadout.weapons)&&JSON.stringify(record.equipment)===JSON.stringify(classLoadout.equipment)&&record.bonus===classLoadout.bonus?'Gespeichert':'Ungespeichert';
+ $('save-state').textContent=record&&record.name===classLoadout.name&&JSON.stringify(record.weapons)===JSON.stringify(classLoadout.weapons)&&JSON.stringify(record.equipment)===JSON.stringify(classLoadout.equipment)&&record.bonuses.every((id,i)=>id===classLoadout.bonuses[i])?'Gespeichert':'Ungespeichert';
  $('loadout-title').focus({preventScroll:true});
 }
 function toast(message){clearTimeout(toastTimer);$('toast').textContent=message;$('toast').hidden=false;toastTimer=setTimeout(()=>$('toast').hidden=true,3500);}
@@ -185,7 +185,7 @@ function renderOverview(){
   const body=element('div','loadout-row-body'),card=element('button','weapon-slot-card');card.type='button';card.dataset.weaponSlot=slot.id;card.setAttribute('aria-label',slot.name+': '+w.name+' ändern');card.setAttribute('aria-controls','picker-workbench');card.setAttribute('aria-expanded',String(picker?.owner===slot.id&&picker.kind==='weapon'));weaponArtwork(card,w,selected.attachments);card.addEventListener('click',()=>openPicker(slot.id,'weapon'));
   const fields=element('div','loadout-attachments'),equipped=equippedAttachments(w.id,selected.attachments);
   // The weapon class sets capacity. The catalog only decides whether a picker can open.
-  const count=attachmentLimit(w.id,classLoadout.bonus),available=availableSlots(w.id);
+  const count=attachmentLimit(w.id,classLoadout.bonuses),available=availableSlots(w.id);
   const hasOptic=available.some(s=>s.id==='optic'),hasExtras=available.some(s=>s.id!=='optic');
   const opticGroup=element('div','attachment-slot-group optic-slot-group'),upgradeGroup=element('div','attachment-slot-group upgrade-slot-group');
   const opticHeading=element('h4',null,'Visier'),upgradeHeading=element('h4',null,'Aufsätze');opticHeading.id='optic-heading-'+slot.id;upgradeHeading.id='upgrade-heading-'+slot.id;
@@ -213,7 +213,7 @@ function renderOverview(){
      event.preventDefault();
      const current=selection(slot.id);
      if(current.weapon!==w.id||current.attachments[field.id]!==selected.attachments[field.id])return;
-     const change=planAttachmentChange(w.id,current.attachments,field.id,'standard',field.id,classLoadout.bonus);
+     const change=planAttachmentChange(w.id,current.attachments,field.id,'standard',field.id,classLoadout.bonuses);
      if(!change.ok)return;
      current.attachments=change.attachments;
      leaveFreeView();activeWeaponSlot=slot.id;activeEquipmentSlot=null;
@@ -335,11 +335,11 @@ function renderPickerMenu(){
  }
  list.setAttribute('role','group');list.setAttribute('aria-label',optic?'Visiere':'Aufsätze');list.removeAttribute('aria-labelledby');
  // Candidates are detached from the class. Only the click handlers below commit a change.
- const cleared=context.replaceField?planAttachmentChange(w.id,selected.attachments,context.replaceField,'standard',context.replaceField,classLoadout.bonus).attachments:null;
+ const cleared=context.replaceField?planAttachmentChange(w.id,selected.attachments,context.replaceField,'standard',context.replaceField,classLoadout.bonuses).attachments:null;
  const entries=[{field:null,value:null,label:'Ohne',empty:true,disabled:false,selected:!context.replaceField,parts:cleared}];
  for(const field of availableSlots(w.id).filter(s=>optic?s.id==='optic':s.id!=='optic')){
   for(const option of upgradeOptions(w.id,field.id)){
-   const proposal=planAttachmentChange(w.id,selected.attachments,field.id,option.id,context.replaceField,classLoadout.bonus);
+   const proposal=planAttachmentChange(w.id,selected.attachments,field.id,option.id,context.replaceField,classLoadout.bonuses);
    entries.push({field:field.id,value:option.id,label:option.label,parts:proposal.attachments,disabled:!proposal.ok,status:!proposal.ok?'Bereits belegt':option.effect||'',selected:selected.attachments[field.id]===option.id&&(optic||context.replaceField===field.id)});
   }
  }
@@ -383,7 +383,7 @@ function chooseAttachment(context,entry){
  if(entry.selected){closePicker(true);return;}
  const {owner,weapon,replaceField}=context,selected=selection(owner);
  const field=entry.empty?replaceField:entry.field;
- const change=planAttachmentChange(weapon,selected.attachments,field,entry.empty?'standard':entry.value,replaceField,classLoadout.bonus);
+ const change=planAttachmentChange(weapon,selected.attachments,field,entry.empty?'standard':entry.value,replaceField,classLoadout.bonuses);
  if(!change.ok){toast(change.reason);return;}
  selected.attachments=change.attachments;
  // Replacing a category can move the part to a different tile in the overview.
