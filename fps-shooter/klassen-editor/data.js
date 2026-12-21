@@ -66,7 +66,12 @@ export const slotsForWeapon = id => {
 export const availableSlots=id=>slotsForWeapon(id).filter(s=>upgradeOptions(id,s.id).length>0);
 export const defaults = (weaponId='m4') => Object.fromEntries(slotsForWeapon(weaponId).map(s=>[s.id,'standard']));
 export const MAX_ATTACHMENTS=3;
-export const attachmentLimit=id=>classForWeapon(id)?.id==='pistol'?2:MAX_ATTACHMENTS;
+export const weaponExpert={id:'weaponExpert',name:'Waffenexperte',effect:'+1 Aufsatz pro Waffe'};
+export const validBonus=id=>id===weaponExpert.id?id:null;
+export function attachmentLimit(id,bonus=null){
+  const base=classForWeapon(id)?.id==='pistol'?2:MAX_ATTACHMENTS;
+  return base+(bonus===weaponExpert.id?1:0);
+}
 export const weaponAllowedInSlot=(id,owner)=>{
   const group=classForWeapon(id);
   return weapons.some(w=>w.id===id)&&!!group&&(owner==='primary'&&group.id!=='pistol'||owner==='secondary'&&group.id==='pistol');
@@ -75,7 +80,7 @@ export function equippedAttachments(weaponId,attachments={}){
   if(!weapons.some(w=>w.id===weaponId)||!attachments||typeof attachments!=='object')return [];
   return slotsForWeapon(weaponId).filter(s=>s.id!=='optic'&&typeof attachments[s.id]==='string'&&attachments[s.id]!==''&&attachments[s.id]!=='standard').map(s=>s.id);
 }
-export function planAttachmentChange(weaponId,current,field,value,replaceField=null){
+export function planAttachmentChange(weaponId,current,field,value,replaceField=null,bonus=null){
   const allowed=slotsForWeapon(weaponId).map(s=>s.id);
   if(!weapons.some(w=>w.id===weaponId)||!allowed.includes(field)||typeof value!=='string'||!value||replaceField&&!allowed.includes(replaceField))return {ok:false,reason:'Diese Kategorie passt nicht zu dieser Waffe.'};
   const equipped=equippedAttachments(weaponId,current);
@@ -87,10 +92,10 @@ export function planAttachmentChange(weaponId,current,field,value,replaceField=n
   if(replaceField)attachments[replaceField]='standard';
   attachments[field]=value;
   const count=equippedAttachments(weaponId,attachments).length;
-  if(count>attachmentLimit(weaponId))return {ok:false,reason:'Alle Aufsatzplätze sind belegt. Entferne oder ersetze zuerst einen Aufsatz.'};
+  if(count>attachmentLimit(weaponId,bonus))return {ok:false,reason:'Alle Aufsatzplätze sind belegt. Entferne oder ersetze zuerst einen Aufsatz.'};
   return {ok:true,attachments,count};
 }
-export function validLoadout(value) {
+export function validLoadout(value,bonus=null) {
   if (!value || typeof value !== 'object' || !weapons.some(w=>w.id===value.weapon)) return null;
   // Normalize old category sets to this weapon's class policy. Only pistols
   // retain Trigger; other classes regain stock. Names, IDs and RDO survive.
@@ -99,6 +104,6 @@ export function validLoadout(value) {
     const option=selectedUpgrade(value.weapon,field,value.attachments?.[field]);
     if(option)attachments[field]=option.id;
   }
-  for(const field of equippedAttachments(value.weapon,attachments).slice(attachmentLimit(value.weapon)))attachments[field]='standard';
+  for(const field of equippedAttachments(value.weapon,attachments).slice(attachmentLimit(value.weapon,bonus)))attachments[field]='standard';
   return {id:typeof value.id==='string' ? value.id.slice(0,100) : null,name:typeof value.name==='string' ? value.name.slice(0,40) : 'Klasse',weapon:value.weapon,attachments};
 }
